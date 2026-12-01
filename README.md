@@ -28,7 +28,7 @@ docker compose -f docker-compose.dev.yml up --build
 | API（MCP の呼び出し先） | http://localhost:9966/petclinic/ |
 | 画面（結果照合用） | http://localhost:4444 |
 
-1. `.cursor/mcp.json` を確認（届かない場合は `bash scripts/update-mcp-url.sh`）  
+1. `.cursor/mcp.json` は Dev Container 向けに `http://mcp-server:8090/mcp`（届かない場合は mcp-server/README）  
 2. **Cursor Settings → MCP** で `petclinic` が接続済み  
 3. Agent でツールを試す（例: `list_pet_types`）
 

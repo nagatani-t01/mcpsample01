@@ -64,9 +64,10 @@ Docker / Dev Container の前提は [環境構築手順](../docs/環境構築手
 
    ホスト側は `localhost`。コンテナ一覧はホストで `docker compose -f docker-compose.dev.yml ps`（Dev Container 内に `docker` CLI はありません）。
 
-2. **`.cursor/mcp.json`** — Windows から届かないときは `bash scripts/update-mcp-url.sh` で WSL IP を書き込み、Reload。
+2. **`.cursor/mcp.json`** — Dev Container 利用時は `http://mcp-server:8090/mcp`（コンテナ名。マシン固有 IP は書かない）。  
+   ホスト側 Cursor だけで Compose を動かす場合は `http://127.0.0.1:8090/mcp`。
 
-3. **Cursor Settings → MCP** — `petclinic` が接続済み（ツール約 9・リソース 1）。
+3. **Cursor Settings → MCP** — `petclinic` を Reload → 接続済み（ツール約 9・リソース 1）。
 
 4. **Agent で試す**
 
@@ -82,7 +83,7 @@ Docker / Dev Container の前提は [環境構築手順](../docs/環境構築手
 
 | 症状 | 確認 |
 | --- | --- |
-| Connection refused（Cursor） | `update-mcp-url.sh` → PowerShell で `curl.exe` → Reload。必要なら `networkingMode=mirrored` 後に `http://127.0.0.1:8090/mcp` |
+| Connection refused / `ECONNREFUSED 127.0.0.1:8090` | Dev Container 内の MCP クライアントはコンテナの loopback を見る。`.cursor/mcp.json` を `http://mcp-server:8090/mcp` にして Reload。ホスト直結なら `http://127.0.0.1:8090/mcp`（WSL2 は mirrored 推奨） |
 | 氏名などが仮名 | 想定どおり。その都度同意を確認 → `grant_personal_data_consent`（`confirmed=true`）→ 同じツールを再実行（同意は 1 回で消費） |
 | 結果が空／エラー | `backend` と `PETCLINIC_API_BASE_URL` |
 | 一覧に出ない | `.cursor/mcp.json`、Reload、Compose 再起動 |

@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "petclinic": {
-      "url": "http://192.168.40.58:8090/mcp"
+      "url": "http://mcp-server:8090/mcp"
     }
   }
 }
