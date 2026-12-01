@@ -95,14 +95,22 @@ docker compose -f docker-compose.dev.yml down
 
 ### Dev Container 内
 
-コンテナ再作成後（Node 20 + Chromium が `postCreateCommand` で入ります）:
+`npm: command not found` のときは、まず PATH を通すか Node を入れます:
 
 ```bash
+# 応急処置（ワークスペース内に Node 20 を入れる）
+bash .devcontainer/install-node.sh
+export PATH="/workspace/.tools/node/bin:$PATH"
+
+# Playwright 依存
+bash .devcontainer/setup-playwright.sh
+
 cd e2e
 npm test
 ```
 
-`PLAYWRIGHT_BASE_URL` は `http://frontend:4444` に設定済みです。初回セットアップをやり直す場合は `bash .devcontainer/setup-playwright.sh`。
+恒久対応は **Dev Containers: Rebuild Container**（`Dockerfile.dev` に Node を同梱済み）。  
+`PLAYWRIGHT_BASE_URL` は `http://frontend:4444` です。
 
 ### ホスト側
 

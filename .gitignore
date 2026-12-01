@@ -5,6 +5,9 @@ target/
 # OpenAPI / codegen scratch
 generated/
 
+# Local Node toolchain (Dev Container fallback)
+.tools/
+
 # Node.js (client and any root-level installs)
 node_modules/
 **/node_modules/

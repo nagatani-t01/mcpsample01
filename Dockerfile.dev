@@ -3,9 +3,15 @@
 FROM eclipse-temurin:17-jdk
 WORKDIR /workspace
 
-# git for version control inside the dev container.
+# git + Node.js 20（Playwright E2E 用。Dev Container Feature に依存しない）
+ARG NODE_VERSION=v20.18.1
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git \
+    && apt-get install -y --no-install-recommends git ca-certificates curl \
+    && ARCH="$(uname -m)" \
+    && case "$ARCH" in x86_64) NODE_ARCH=x64 ;; aarch64|arm64) NODE_ARCH=arm64 ;; *) echo "unsupported: $ARCH"; exit 1 ;; esac \
+    && curl -fsSL "https://nodejs.org/dist/${NODE_VERSION}/node-${NODE_VERSION}-linux-${NODE_ARCH}.tar.gz" \
+      | tar -xz -C /usr/local --strip-components=1 \
+    && node -v && npm -v \
     && rm -rf /var/lib/apt/lists/*
 # The repository is bind-mounted from the host (owned by another UID),
 # so allow git to operate on it.

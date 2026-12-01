@@ -33,4 +33,21 @@ test.describe('飼い主一覧', () => {
 
     await takeScreenshot(page, 'owners-find');
   });
+
+  test('姓「伊藤」で検索できる', async ({ page }) => {
+    await page.goto('/owners/list');
+
+    await expect(page.getByRole('heading', { name: '飼い主を探す' })).toBeVisible();
+    await page.locator('input[name="filter"]').fill('伊藤');
+    await page.getByRole('button', { name: '検索' }).click();
+
+    await expect(page).toHaveURL(/lastName=%E4%BC%8A%E8%97%A4|lastName=伊藤/);
+    await expect(page.getByRole('heading', { name: '1 件の飼い主が見つかりました' })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByRole('link', { name: '伊藤 健太' })).toBeVisible();
+
+    await takeScreenshot(page, 'owners-search-ito');
+  });
 });
+

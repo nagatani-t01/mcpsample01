@@ -10,17 +10,16 @@
   "workspaceFolder": "/workspace",
   "shutdownAction": "stopCompose",
   "overrideCommand": false,
-  "features": {
-    "ghcr.io/devcontainers/features/node:1": {
-      "version": "20",
-      "installYarnUsingApt": false
-    }
-  },
   "remoteEnv": {
+    "PATH": "/workspace/.tools/node/bin:/usr/local/bin:${containerEnv:PATH}",
     "PLAYWRIGHT_BASE_URL": "http://frontend:4444",
     "PLAYWRIGHT_BROWSERS_PATH": "/workspace/e2e/.browsers"
   },
-  "postCreateCommand": "bash .devcontainer/setup-playwright.sh",
+  "postCreateCommand": "bash .devcontainer/install-node.sh && bash .devcontainer/setup-playwright.sh",
+  "postStartCommand": "bash -lc 'command -v npm >/dev/null || bash .devcontainer/install-node.sh'",
+  "containerEnv": {
+    "PATH": "/workspace/.tools/node/bin:/usr/local/bin:${containerEnv:PATH}"
+  },
   "customizations": {
     "vscode": {
       "extensions": [
