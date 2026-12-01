@@ -17,6 +17,14 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# Playwright E2E
+e2e/test-results/
+e2e/playwright-report/
+e2e/blob-report/
+e2e/playwright/.cache/
+e2e/.browsers/
+e2e/screenshots/
+
 # IDE and local editor state
 .settings/
 .classpath

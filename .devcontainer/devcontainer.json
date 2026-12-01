@@ -9,16 +9,32 @@
   ],
   "workspaceFolder": "/workspace",
   "shutdownAction": "stopCompose",
-  // Keep the dev loop started by the image's CMD instead of replacing it with sleep.
   "overrideCommand": false,
-  // 追加する設定
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "20",
+      "installYarnUsingApt": false
+    }
+  },
+  "remoteEnv": {
+    "PLAYWRIGHT_BASE_URL": "http://frontend:4444",
+    "PLAYWRIGHT_BROWSERS_PATH": "/workspace/e2e/.browsers"
+  },
+  "postCreateCommand": "bash .devcontainer/setup-playwright.sh",
   "customizations": {
     "vscode": {
       "extensions": [
         "eamodio.gitlens",
         "biomejs.biome",
-        "bierner.markdown-mermaid"
-      ]
+        "bierner.markdown-mermaid",
+        "ms-playwright.playwright"
+      ],
+      "settings": {
+        "playwright.env": {
+          "PLAYWRIGHT_BASE_URL": "http://frontend:4444",
+          "PLAYWRIGHT_BROWSERS_PATH": "/workspace/e2e/.browsers"
+        }
+      }
     }
   }
 }

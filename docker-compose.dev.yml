@@ -8,11 +8,14 @@ services:
       - "9966:9966"
     environment:
       SPRING_DEVTOOLS_RESTART_ENABLED: "false"
+      PETCLINIC_CORS_ALLOWED_ORIGINS: "http://localhost:4444,http://127.0.0.1:4444,http://frontend:4444"
     volumes:
       # Whole repository, so an IDE attached to this container edits the real files.
       - .:/workspace
       # Keep Maven output inside the container, not in the host folder.
       - backend-target:/workspace/target
+      # Playwright の node_modules をホスト FS と分離（Dev Container 用）
+      - e2e-node-modules:/workspace/e2e/node_modules
   frontend:
     build:
       context: ./client
@@ -50,3 +53,4 @@ services:
 volumes:
   backend-target:
   mcp-server-target:
+  e2e-node-modules:

@@ -89,6 +89,30 @@ docker compose -f docker-compose.dev.yml down
 | ログの見方 | [mcp-server/README.md](mcp-server/README.md)（「ログの確認」）、[docs/環境構築手順.md](docs/環境構築手順.md) §3.3 |
 | 設計・ツール一覧 | [docs/MCP導入/MCP連携機能設計書.md](docs/MCP導入/MCP連携機能設計書.md) |
 
+## E2E テスト（Playwright）
+
+画面 E2E は `e2e/` にあります。
+
+### Dev Container 内
+
+コンテナ再作成後（Node 20 + Chromium が `postCreateCommand` で入ります）:
+
+```bash
+cd e2e
+npm test
+```
+
+`PLAYWRIGHT_BASE_URL` は `http://frontend:4444` に設定済みです。初回セットアップをやり直す場合は `bash .devcontainer/setup-playwright.sh`。
+
+### ホスト側
+
+```bash
+cd e2e
+npm install
+npx playwright install chromium
+npm test
+```
+
 ## データベースについて
 
 デフォルトでは API コンテナ内のインメモリデータベース（HSQLDB）を使用します。コンテナを停止するとデータは初期化されます。
