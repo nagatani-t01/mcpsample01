@@ -127,7 +127,8 @@ public class PersonalDataMasker {
         body.put(
             "message",
             "個人情報は仮名化されています（実データではありません）。"
-                + "実名の取得・表示にはユーザー同意のうえで grant_personal_data_consent を実行し、同じツールを再実行してください。"
+                + "実名が必要ならその都度ユーザーに同意を確認し、grant_personal_data_consent（confirmed=true）のあと"
+                + "同じツールを再実行してください。同意は実名返却 1 回で消費されます。"
         );
         body.put("data", maskedData);
         return body;

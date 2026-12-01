@@ -1,8 +1,8 @@
 # Cursor と mcp-server のやり取り（可視化ガイド）
 
-手動テスト時に **Cursor（MCP クライアント）** と **`mcp-server`** の間でどのような HTTP / JSON-RPC が行われるか、サーバー側ログとの対応をまとめたドキュメントです。
+本リポジトリの主役である **`mcp-server`** が、Cursor（MCP クライアント）とどのような HTTP / JSON-RPC をやり取りするかを、サーバー側ログ（`[mcp-trace]`）と対応づけて可視化するガイドです。MCP サーバー構築・デバッグ時の参照用です。
 
-関連: [README.md](../README.md)（起動・接続手順）、[MCP連携機能設計書](../../docs/MCP導入/MCP連携機能設計書.md)
+関連: [mcp-server/README.md](../README.md)（接続手順）、ルート [readme.md](../../readme.md)、[MCP連携機能設計書](../../docs/MCP導入/MCP連携機能設計書.md)
 
 ## 1. プロトコルの前提
 

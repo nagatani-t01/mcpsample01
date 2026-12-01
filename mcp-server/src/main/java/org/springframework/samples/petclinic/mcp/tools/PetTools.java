@@ -27,7 +27,8 @@ public class PetTools {
         name = "list_pets",
         description = """
             ペット一覧を取得します。ownerId を指定すると、その飼い主のペットだけに絞り込みます。
-            同意前はペット名などが仮名化されます。実名が必要な場合はユーザー同意後に grant_personal_data_consent を実行して再呼び出ししてください。""",
+            既定ではペット名などは仮名化されます。実名が必要な場合は、その都度ユーザーに同意を確認し、
+            grant_personal_data_consent（confirmed=true）のあと本ツールを再実行してください（同意は実名返却 1 回で消費）。""",
         annotations = @McpTool.McpAnnotations(readOnlyHint = true, destructiveHint = false)
     )
     public List<Pet> listPets(

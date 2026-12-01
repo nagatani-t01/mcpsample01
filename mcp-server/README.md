@@ -1,223 +1,131 @@
-# Spring Petclinic MCP Server
+# mcp-server — Petclinic MCP サーバー
 
-Petclinic REST API を MCP（Streamable HTTP）で公開する独立サーバーです。設計の詳細は [MCP連携機能設計書](../docs/MCP導入/MCP連携機能設計書.md) を参照してください。
+このディレクトリが本リポジトリの**主役**です。既存の Petclinic REST API を、AI クライアント向けの **MCP（Streamable HTTP）** として公開します。
 
-## ローカル起動（バックエンドが `localhost:9966` で動いている場合）
+設計の詳細は [MCP連携機能設計書](../docs/MCP導入/MCP連携機能設計書.md)、リポジトリ全体の位置づけは [readme.md](../readme.md) を参照してください。
 
-```bash
-cd mcp-server
-./mvnw spring-boot:run
+## 何を作っているか
+
+| 層 | 役割 |
+| --- | --- |
+| Cursor など | MCP クライアント（自然言語 → ツール呼び出し） |
+| **本サーバー** | Tools / Resources を公開。必要なら仮名化して返す |
+| Petclinic API | 業務データの実体（本サーバーが HTTP で呼ぶだけ） |
+
+ポイント:
+
+- 業務ロジックは持たず、**REST の薄いラッパー**にする  
+- トランスポートは **Streamable HTTP**（`POST /mcp`）  
+- 個人情報は同意前に**仮名化／伏字**（conceal 相当のデモ）  
+- `[mcp-trace]` で入出力と API 呼び出しを追える  
+
+## ディレクトリ（実装の見方）
+
+```text
+mcp-server/src/main/java/.../mcp/
+├── tools/          # @McpTool（Owner / Pet / Vet / Visit / 同意）
+├── client/         # RestClient で既存 API を呼ぶ
+├── privacy/        # 同意ゲート・仮名化・セッション
+├── config/         # 接続先・Origin・トレース Aspect
+└── resources/      # OpenAPI を MCP Resource として公開
 ```
 
-MCP エンドポイント: `http://localhost:8090/mcp`
+## 起動
 
-## Docker Compose（開発）
-
-リポジトリルートで:
+API（呼び出し先）が必要です。開発ではまとめて起動するのが簡単です。
 
 ```bash
+# リポジトリルート — MCP + API + 画面
+docker compose -f docker-compose.dev.yml up --build
+
+# MCP だけ再起動する場合
 docker compose -f docker-compose.dev.yml up --build mcp-server
+
+# ローカル単体（API が localhost:9966 で動いていること）
+cd mcp-server && ./mvnw spring-boot:run
 ```
 
-## 動作確認
+| 場所 | URL |
+| --- | --- |
+| ホスト → MCP | `http://localhost:8090/mcp` |
+| Compose 内 → MCP | `http://mcp-server:8090/mcp` |
+| Compose 内 → API | `http://backend:9966/petclinic/api`（`PETCLINIC_API_BASE_URL`） |
 
-### Cursor から接続して手動テストする
+Docker / Dev Container の前提は [環境構築手順](../docs/環境構築手順.md)。
 
-前提: `backend` と `mcp-server` が起動していること（Dev Container の **Reopen in Container**、または `docker compose -f docker-compose.dev.yml up --build`）。
+## Cursor から接続する
 
-1. **MCP サーバーが待ち受けているか確認する**
-
-   ターミナルが **Dev Container 内**（プロンプトが `root@…:/workspace#` など）か **ホスト**（WSL / PowerShell で clone を開いている側）かでコマンドが異なります。`backend` コンテナには **Docker CLI は入っていない** ため、コンテナ内で `docker compose` を実行すると `command not found` になります。これは異常ではありません。
-
-   **Dev Container 内で確認する場合**（API と MCP の疎通のみ）:
+1. **疎通**（Dev Container 内の例）
 
    ```bash
    curl -s -o /dev/null -w "api %{http_code}\n" http://localhost:9966/petclinic/api/pettypes
    curl -s -o /dev/null -w "mcp %{http_code}\n" http://mcp-server:8090/mcp
    ```
 
-   API が `200` で、MCP が `400` または `405` など（エンドポイントは生きているが JSON-RPC でない素の GET/POST のため）なら、Compose 上の `mcp-server` は起動している可能性が高いです。確実に見るには **ホスト** で `docker compose ps` を実行してください。
+   ホスト側は `localhost`。コンテナ一覧はホストで `docker compose -f docker-compose.dev.yml ps`（Dev Container 内に `docker` CLI はありません）。
 
-   **ホスト（WSL など、リポジトリがある側）で確認する場合**:
+2. **`.cursor/mcp.json`** — Windows から届かないときは `bash scripts/update-mcp-url.sh` で WSL IP を書き込み、Reload。
 
-   ```bash
-   docker compose -f docker-compose.dev.yml ps mcp-server
-   curl -s -o /dev/null -w "%{http_code}\n" http://localhost:9966/petclinic/api/pettypes
-   curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8090/mcp
-   ```
+3. **Cursor Settings → MCP** — `petclinic` が接続済み（ツール約 9・リソース 1）。
 
-   `mcp-server` が `running`、curl が応答すれば次へ進みます。
-
-2. **プロジェクトの MCP 設定を確認する**
-
-   リポジトリ直下の [`.cursor/mcp.json`](../.cursor/mcp.json) で URL を指定します。Cursor の MCP クライアントは通常 **Windows 側** で動きます。WSL 上の Docker に対して Windows の `localhost:8090` が `ECONNREFUSED` になる場合は、WSL の IP を使います（`hostname -I | awk '{print $1}'`。再起動で変わることがあります）。
-
-   ```json
-   {
-     "mcpServers": {
-       "petclinic": {
-         "url": "http://192.168.40.58:8090/mcp"
-       }
-     }
-   }
-   ```
-
-   WSL から `curl http://127.0.0.1:8090/mcp` が通るのに Cursor だけ失敗するときは、上記の IP 指定を疑ってください。
-
-3. **Cursor で設定を読み込む**
-
-   - リポジトリを Cursor で開く（フォルダはホスト上の clone で問題ありません）。
-   - **Cursor Settings → MCP**（または **Features → MCP**）を開き、`petclinic` が一覧に出ているか確認します。
-   - 出ていない、またはエラー表示のときはウィンドウを **Reload Window** し、Dev Container 起動後にもう一度 MCP 一覧を開きます。
-
-4. **接続状態を確認する**
-
-   - MCP 一覧で `petclinic` が **接続済み**（緑／Connected）になっていること。
-   - ツール数が **9**、リソースが **1**（`petclinic://openapi.yml`）程度であること。
-
-5. **ツールを手動で試す**
-
-   ツール名（`list_pet_types` など）は自分で入力しません。Cursor の **Agent チャット**に、次の文をそのまま貼ります。`petclinic` が接続済みなら、エージェントが対応するツールを選んで実行します。
-
-   種別一覧（`list_pet_types`、引数なし）。`cat` や `dog` など 6 件返れば成功です。
+4. **Agent で試す**
 
    ```text
-   petclinic の MCP ツール list_pet_types を実行して、返ってきたペット種別の名前を全部列挙して。
+   petclinic の MCP ツール list_pet_types を実行して、種別名を全部列挙して。
+   petclinic の MCP ツール list_owners を、lastName に 鈴木 を渡して実行して。
+   petclinic の MCP ツール get_owner を、ownerId に 1 を渡して実行して。
    ```
 
-   飼い主検索（`list_owners`、`lastName` は `鈴木`）。鈴木 花子 と 鈴木 次郎 が出れば成功です。
+   照合用画面: http://localhost:4444
 
-   ```text
-   petclinic の MCP ツール list_owners を、lastName に 鈴木 を渡して実行して。見つかった飼い主の姓名を列挙して。
-   ```
+### つながらないとき
 
-   詳細取得（`get_owner`、`ownerId` は `1`）。山田 太郎 とペット レオ が出れば成功です。
-
-   ```text
-   petclinic の MCP ツール get_owner を、ownerId に 1 を渡して実行して。飼い主の名前と、飼っているペットの名前を教えて。
-   ```
-
-   獣医一覧（`list_vets`、引数なし）。田中 健 などが出れば成功です。
-
-   ```text
-   petclinic の MCP ツール list_vets を実行して、獣医の名前を列挙して。
-   ```
-
-   存在しない ID（`get_owner`、`ownerId` は `999`）。「見つかりません」という旨の返答になれば成功です。
-
-   ```text
-   petclinic の MCP ツール get_owner を、ownerId に 999 を渡して実行して。結果をそのまま教えて。
-   ```
-
-6. **画面・API と突き合わせる**
-
-   - ブラウザで http://localhost:4444 を開き、Find Owners で `鈴木`、Veterinarians 一覧など、上記結果と一致するか見ます。
-   - 必要なら `curl http://localhost:9966/petclinic/api/owners?lastName=%E9%88%B4%E6%9C%A8` と比較します。
-
-登録系（`create_owner` など）はデータを増やすため、手動テストは任意です。実行する場合は実行前確認を有効にし、確認後に画面を再読み込みしてください。
-
-**接続できないとき**
-
-| 症状 | 確認すること |
+| 症状 | 確認 |
 | --- | --- |
-| Connection refused / `fetch failed`（Cursor MCP） | Windows から `.cursor/mcp.json` の URL に届いていない。WSL で `bash scripts/update-mcp-url.sh` を実行して IP を更新し、PowerShell で同 URL に `curl.exe` してから Cursor で Reload。PowerShell でも届かない場合は `%UserProfile%\.wslconfig` に `networkingMode=mirrored` を新規作成 → `wsl --shutdown` → Docker 再起動 → `mcp.json` を `http://127.0.0.1:8090/mcp` に戻す |
-| 個人情報ツールの氏名などが仮名・別値になる | 想定どおり（同意前は仮名化）。ユーザー同意後に `grant_personal_data_consent`（`confirmed=true`）して再実行すると実名 |
-| ツールは動くが結果が空／エラー | `backend` が起動しているか、`PETCLINIC_API_BASE_URL` が `http://backend:9966/petclinic/api` になっているか（Compose 内） |
-| 一覧にサーバーが出ない | `.cursor/mcp.json` の場所（リポジトリルート）、Reload Window、Docker / Dev Container の再起動 |
+| Connection refused（Cursor） | `update-mcp-url.sh` → PowerShell で `curl.exe` → Reload。必要なら `networkingMode=mirrored` 後に `http://127.0.0.1:8090/mcp` |
+| 氏名などが仮名 | 想定どおり。その都度同意を確認 → `grant_personal_data_consent`（`confirmed=true`）→ 同じツールを再実行（同意は 1 回で消費） |
+| 結果が空／エラー | `backend` と `PETCLINIC_API_BASE_URL` |
+| 一覧に出ない | `.cursor/mcp.json`、Reload、Compose 再起動 |
 
-### MCP Inspector（任意）
+任意: `npx @modelcontextprotocol/inspector` → `http://localhost:8090/mcp`
 
-ホストまたは `frontend` コンテナ:
-
-```bash
-npx @modelcontextprotocol/inspector
-```
-
-接続 URL: `http://localhost:8090/mcp`
-
-## テスト時のやり取りの可視化
-
-Cursor の **リクエスト／レスポンス（JSON-RPC）**、`[mcp-trace]` ログ、ソースファイルの対応は **[docs/CursorとMCPのやり取り.md](docs/CursorとMCPのやり取り.md)** にまとめています。
-
-ログを追いながら試すとき（ホスト側）:
+## ログと通信の見方
 
 ```bash
+# ホスト側
+docker compose -f docker-compose.dev.yml logs -f mcp-server
 docker compose -f docker-compose.dev.yml logs -f mcp-server 2>&1 | grep '\[mcp-trace\]'
 ```
 
-## ログの確認
+リクエスト／レスポンスとソースの対応 → [docs/CursorとMCPのやり取り.md](docs/CursorとMCPのやり取り.md)
 
-開発環境では、各コンテナの標準出力にログが出ます。**`docker compose logs` はホスト側**（WSL / PowerShell など、Dev Container の外のターミナル）で実行してください。Dev Container 内の `backend` シェルには Docker CLI がないため、`docker` コマンドは使えません。
+## 個人情報の仮名化（デモ機能）
 
-### Docker Compose（開発）で起動している場合
+MCP 経由の個人情報レスポンスは、**同意が無いあいだ仮名化／伏字**します。実名が必要なときは **その都度** ユーザーへ確認します。
 
-リポジトリ直下で:
+流れ:
 
-```bash
-# MCP サーバーだけ（追従表示）
-docker compose -f docker-compose.dev.yml logs -f mcp-server
+1. Agent が個人情報ツールを呼ぶ → 仮名で返る（または遮断）  
+2. Agent がユーザーに「実名で取得してよいか」を訊く  
+3. ユーザーが同意したら `grant_personal_data_consent`（`confirmed=true`）  
+4. 同じツールを再実行 → **その 1 回だけ**実名  
+5. 同意は消費される。別の照会でも実名が必要なら **また 2 から**
 
-# 直近 100 行だけ
-docker compose -f docker-compose.dev.yml logs --tail=100 mcp-server
+- **維持**: ID・構造・ペット種別・診療科  
+- **仮名**: 氏名・市区町村・ペット名・来院メモ  
+- **一部伏字**: 住所（先頭 3）、電話（先頭 3・末尾 2）  
 
-# backend / frontend とまとめて
-docker compose -f docker-compose.dev.yml logs -f backend frontend mcp-server
-```
+同意ツール: `grant_personal_data_consent` / `revoke_personal_data_consent` / `get_personal_data_consent_status`  
+無効化: `MCP_PERSONAL_DATA_CONSENT_REQUIRED=false`。遮断のみ: `MCP_PERSONAL_DATA_MASKING_ENABLED=false`
 
-| サービス | ログに含まれる内容の例 |
-| --- | --- |
-| `mcp-server` | `[mcp-trace]`（入出力・ツール・API 呼び出し）、エラー時の DEBUG 詳細 |
-| `backend` | Maven 再コンパイル、`spring-boot:run`、REST API のアクセスログ |
-| `frontend` | webpack のビルド・再コンパイル |
+## 環境変数
 
-コンテナ名は `docker compose -f docker-compose.dev.yml ps` で確認できます（プロジェクト名はフォルダ名に依存し、`spring-petclinic-mcp-server-1` のようになります）。
-
-### Cursor / VS Code から見る
-
-- **ホストに「Docker」拡張機能**がある場合: コンテナ一覧 → `spring-petclinic-mcp-server-1`（名前は環境により異なる）→ **Logs**。
-- **Dev Containers で開いている場合**: ターミナルプロファイルで **Local**（WSL ホスト）を選び、上記 `docker compose logs` を実行する。
-
-### MCP のログレベルを上げる
-
-既定で `application.yml` は `org.springframework.samples.petclinic.mcp.client` を `DEBUG` にしています。さらに詳しく見る場合は、`docker-compose.dev.yml` の `mcp-server` に例えば次を追加してコンテナを再起動します。
-
-```yaml
-environment:
-  LOGGING_LEVEL_ROOT: INFO
-  LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SAMPLES_PETCLINIC_MCP: DEBUG
-```
-
-### ホストで `./mvnw spring-boot:run` した場合
-
-`mcp-server` ディレクトリで起動したターミナルに、そのままコンソールログが出ます。ファイルには書き出していません。
-
-### Cursor の MCP クライアント側
-
-ツール呼び出しの成否は **Cursor Settings → MCP** のサーバー状態や、Agent チャットの応答で確認します。MCP サーバー側の処理内容は、上記 **`mcp-server` コンテナのログ** を見てください。
-
-## 個人情報の仮名化（conceal 相当）
-
-飼い主・ペット・獣医・来院など **個人情報を含むツール結果** は、ユーザー同意前は仮名化して返します（mcp-server-conceal の擬似匿名化をプロジェクト内で模倣）。
-
-- **ID・構造はそのまま**（関連付けは維持）
-- **氏名・市区町村・ペット名・来院メモ**などを、セッション内で一貫した別の値に置き換え
-- **住所・電話**は仮名ではなく一部伏字（住所は先頭3文字、電話は先頭3・末尾2文字を残し中間を `＊`）
-- 同じ原文は同じ仮名になるため、一覧と詳細で人物関係を辿れる
-
-1. Agent が該当ツールを呼ぶと、同じ JSON 構造のまま仮名化された値が返る。
-2. 実名が必要なとき、ユーザーに同意を確認する。
-3. 同意後、`grant_personal_data_consent` を `confirmed=true` で実行する。
-4. 同じ照会ツールをもう一度実行すると、実データが返る。
-
-関連ツール: `grant_personal_data_consent` / `revoke_personal_data_consent` / `get_personal_data_consent_status`。同意と仮名辞書は MCP セッション（`Mcp-Session-Id`）単位でプロセス内に保持します。保護自体の無効化は `MCP_PERSONAL_DATA_CONSENT_REQUIRED=false`。仮名化せず従来どおり遮断するには `MCP_PERSONAL_DATA_MASKING_ENABLED=false`。
-
-## 主な環境変数
-
-| 変数 | 既定値 |
-| --- | --- |
-| `PETCLINIC_API_BASE_URL` | `http://localhost:9966/petclinic/api` |
-| `MCP_SERVER_PORT` | `8090` |
-| `MCP_ALLOWED_ORIGINS` | `http://localhost,http://127.0.0.1` |
-| `MCP_TRACE_ENABLED` | `true`（`[mcp-trace]` ログを出す） |
-| `MCP_PERSONAL_DATA_CONSENT_REQUIRED` | `true`（個人情報レスポンスを保護） |
-| `MCP_PERSONAL_DATA_MASKING_ENABLED` | `true`（同意前は仮名化。`false` なら遮断） |
+| 変数 | 既定 | 意味 |
+| --- | --- | --- |
+| `PETCLINIC_API_BASE_URL` | `http://localhost:9966/petclinic/api` | 呼び出し先 API |
+| `PETCLINIC_API_USERNAME` / `PASSWORD` | 空 | API が Basic 認証のとき |
+| `MCP_SERVER_PORT` | `8090` | 待ち受け |
+| `MCP_ALLOWED_ORIGINS` | `http://localhost,http://127.0.0.1` | Origin 検証 |
+| `MCP_TRACE_ENABLED` | `true` | `[mcp-trace]` |
+| `MCP_PERSONAL_DATA_CONSENT_REQUIRED` | `true` | 個人情報保護 |
+| `MCP_PERSONAL_DATA_MASKING_ENABLED` | `true` | 同意前は仮名化 |

@@ -61,7 +61,7 @@ class PersonalDataConsentAspectTests {
     }
 
     @Test
-    void allowsAfterConsent() throws Throwable {
+    void allowsOnceThenMasksAgain() throws Throwable {
         store.grant();
         Owner owner = new Owner(1, "A", "B", "addr", "city", "123", List.of());
         ProceedingJoinPoint pjp = mock(ProceedingJoinPoint.class);
@@ -69,6 +69,13 @@ class PersonalDataConsentAspectTests {
         McpTool tool = tool("get_owner");
 
         assertThat(aspect.gatePersonalData(pjp, tool)).isSameAs(owner);
+        assertThat(store.hasConsent()).isFalse();
+
+        Object second = aspect.gatePersonalData(pjp, tool);
+        assertThat(second).isInstanceOf(Owner.class);
+        Owner masked = (Owner) second;
+        assertThat(masked.firstName()).isNotEqualTo("A");
+        assertThat(masked.lastName()).isNotEqualTo("B");
     }
 
     @Test

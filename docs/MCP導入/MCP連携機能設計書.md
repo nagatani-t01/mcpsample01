@@ -1,10 +1,12 @@
-# Spring Petclinic（React 版）MCP 連携機能設計書
+# MCP 連携機能設計書（mcp-server）
 
-この文書は、[MCP 連携導入計画書](MCP導入/0.概要.md) で決定した方針に基づき、Petclinic に MCP（Model Context Protocol）サーバーを追加するための設計をまとめたものです。既存 API の仕様は 2026-11-19 時点のコードと、開発用コンテナで起動した API への実際のリクエスト結果に基づきます。
+この文書は、本リポジトリの**主役である MCP サーバー（`mcp-server/`）**の設計です。既存の Petclinic REST API をラップし、AI クライアント向けに Tools / Resources を公開する構成をまとめています。導入時の方針メモは [0.概要.md](./0.概要.md)、使い方は [mcp-server/README.md](../../mcp-server/README.md)、リポジトリの位置づけは [readme.md](../../readme.md) を参照してください。
+
+既存 API の仕様根拠は 2026-11-19 時点のコードと、開発用コンテナで起動した API への実際のリクエスト結果です。Petclinic 本体は **呼び出し先サンプル**であり、本設計の変更対象ではありません。
 
 ## 1. 概要
 
-AI クライアント（Cursor / VS Code など）から、自然言語の指示で Petclinic のデータを照会・登録できるようにします。MCP サーバーは既存の Spring Boot アプリとは別のサービスとして動き、既存の REST API を HTTP で呼び出すラッパーとして振る舞います。
+AI クライアント（Cursor / VS Code など）から、自然言語の指示で業務データを照会・登録できるようにします。実装の焦点は **独立した MCP サーバー**（Streamable HTTP・仮名化・トレース）であり、既存の Spring Boot API とは別プロセスで、REST を HTTP 呼び出しする薄いラッパーとして振る舞います。
 
 ### 1.1 計画書で決定した方針
 
@@ -17,9 +19,9 @@ AI クライアント（Cursor / VS Code など）から、自然言語の指示
 | 実行環境 | `docker-compose.dev.yml` に `mcp-server` サービスを追加し、Dev Container の起動フローと共存させる |
 | 動作確認 | AI クライアントからのデータ照会結果が、React 画面（`http://localhost:4444`）および API と一致すること |
 
-### 1.2 対象外
+### 1.2 対象外（サンプルアプリ側）
 
-- 既存バックエンド（`src/`）とフロントエンド（`client/`）のコード変更。
+- 呼び出し先のバックエンド（`src/`）と照合用フロントエンド（`client/`）の仕様変更。MCP 側の構築に集中する。
 - 削除系・更新系のツール（`delete_*`、`update_*`）。誤操作を防ぐため、初期リリースでは提供しません。
 - 獣医、診療科、ペット種別、ユーザーの登録。
 
@@ -32,11 +34,11 @@ flowchart LR
         Browser["ブラウザ"]
     end
 
-    subgraph mcpNew["今回追加：MCP 連携"]
+    subgraph mcpMain["本リポジトリの主役：MCP サーバー"]
         MCP["mcp-server/<br/>Spring AI MCP<br/>ポート 8090"]
     end
 
-    subgraph existing["既存：Petclinic（変更なし）"]
+    subgraph sample["サンプル業務アプリ（呼び出し先・照合用）"]
         Frontend["client/<br/>frontend コンテナ<br/>ポート 4444"]
         Backend["src/<br/>backend コンテナ<br/>REST API ポート 9966"]
         DB[("HSQLDB<br/>メモリ")]
@@ -48,16 +50,16 @@ flowchart LR
     Frontend -->|"HTTP JSON"| Backend
     Backend --> DB
 
-    classDef mcpNew fill:#dcfce7,stroke:#15803d,stroke-width:2px,color:#14532d
-    classDef existing fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px,color:#1e3a8a
+    classDef mcpMain fill:#dcfce7,stroke:#15803d,stroke-width:2px,color:#14532d
+    classDef sample fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px,color:#1e3a8a
     classDef hostNode fill:#f8fafc,stroke:#64748b,color:#334155
 
-    class MCP mcpNew
-    class Frontend,Backend,DB existing
+    class MCP mcpMain
+    class Frontend,Backend,DB sample
     class AI,Browser hostNode
 ```
 
-**凡例:** 緑の枠＝今回追加（`mcp-server/`・Compose の `mcp-server` サービス）。青の枠＝既存（`src/`・`client/`・`backend` / `frontend` コンテナ）。MCP は DB に直接つながらず、既存 REST API だけを利用します。
+**凡例:** 緑の枠＝**MCP サーバー（構築の主役）**。青の枠＝Petclinic サンプル（`src/`・`client/`）。MCP は DB に直接つながらず、既存 REST API だけを利用します。
 
 > **図の見方（Cursor / VS Code）:** 既定の Markdown プレビューだけでは Mermaid が描画されないことがあります。リポジトリの `.vscode/settings.json` で `markdown.mermaid.enabled` を有効にするか、拡張機能 **Markdown Preview Mermaid Support**（`bierner.markdown-mermaid`）を入れてから、プレビューを開き直してください（Dev Container 利用時は `devcontainer.json` に同拡張を入れています）。
 
@@ -119,7 +121,7 @@ mcp-server/
 
 ```mermaid
 flowchart TB
-    subgraph mcpNew["今回追加：mcp-server/ 内のレイヤー"]
+    subgraph mcpNew["mcp-server/ 内のレイヤー（構築対象）"]
         direction TB
         Transport["Spring AI MCP Server<br/>Streamable HTTP /mcp"]
         Tools["Tools<br/>OwnerTools / PetTools / VisitTools ..."]
@@ -135,7 +137,7 @@ flowchart TB
     end
 
     subgraph existing["既存：Spring Boot（src/）"]
-        API[("REST API<br/>コントローラー・サービス・DB<br/>本リリースでは変更なし")]
+        API[("REST API<br/>コントローラー・サービス・DB<br/>呼び出し先サンプル・変更なし")]
     end
 
     Client -->|"HTTP JSON"| API
@@ -269,11 +271,13 @@ petclinic:
 
 ## 8. Docker / Dev Container 連携
 
-### 8.1 `docker-compose.dev.yml` への追加
+### 8.1 `docker-compose.dev.yml`（MCP を主経路に含める）
+
+開発用 Compose に MCP サーバーを載せ、API / 画面と一緒に起動します（本サンプルの主経路）。
 
 ```yaml
 services:
-  # backend / frontend は変更しない
+  # backend / frontend は呼び出し先・照合用（既存のまま）
   mcp-server:
     build:
       context: ./mcp-server
@@ -298,7 +302,7 @@ volumes:
 - ポート公開は `backend` / `frontend` と同様に `8090:8090` とします。`127.0.0.1:8090:8090` だと、Docker Desktop（WSL2）上で Windows 側の Cursor が `ECONNREFUSED` になることがあります。ブラウザからの誤用は 9 章の Origin 検証で防ぎます。
 - `depends_on` は起動順を決めるだけで、API の準備完了までは待ちません。MCP サーバーは起動時に API へ接続せず、ツールが呼ばれた時点で接続します。API がまだ起動中なら、6 章の接続失敗メッセージを返します。
 - 開発用イメージは、既存の `backend` と同じくソースをマウントし、`spring-boot:run` で起動します。ソースを変更したら、コンテナの再起動で反映します。
-- 本番用の `docker-compose.yml` への追加は、開発用で動作を確認してから判断します。
+- 画面＋API のみの `docker-compose.yml`（MCP なし）は照合・従来起動用です。本サンプルの主経路は開発用 Compose です。
 
 ### 8.2 `.devcontainer/devcontainer.json`
 
@@ -373,14 +377,14 @@ Dev Container に接続したエディタで MCP がどちら側で動くかは�
 
 ### 10.3 Cursor からの手動テスト手順
 
-運用手順の詳細は [mcp-server/README.md](../../mcp-server/README.md) と [環境構築手順.md](../環境構築手順.md) の「3.2 Cursor から MCP を接続して手動テストする」に記載しています。要点は次のとおりです。
+運用手順の詳細は [mcp-server/README.md](../../mcp-server/README.md) に記載しています（環境構築の入口は [環境構築手順.md](../環境構築手順.md) §3.2）。要点は次のとおりです。
 
 1. Dev Container（または `docker compose -f docker-compose.dev.yml up --build`）で `backend` / `frontend` / `mcp-server` を起動する。
 2. ホスト上の Cursor が読む `.cursor/mcp.json` で `http://localhost:8090/mcp` に接続する（MCP クライアントはホスト側で動作する想定）。
 3. **Cursor Settings → MCP** で `petclinic` が接続済みか確認し、ツール 9 件・リソース 1 件が見えることを確認する。
 4. 10.2 の表に従いチャットまたは MCP パネルでツールを実行し、http://localhost:4444 および API と結果を突き合わせる。
 
-トラブル時はホスト側で `docker compose -f docker-compose.dev.yml logs -f mcp-server` により MCP コンテナのログを確認する（手順は [mcp-server/README.md](../../mcp-server/README.md) の「ログの確認」）。
+トラブル時はホスト側で `docker compose -f docker-compose.dev.yml logs -f mcp-server` により MCP コンテナのログを確認する（[mcp-server/README.md](../../mcp-server/README.md) の「ログ」）。
 
 ### 10.4 やり取りの可視化（テスト時）
 

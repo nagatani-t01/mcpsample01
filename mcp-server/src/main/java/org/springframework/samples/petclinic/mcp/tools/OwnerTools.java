@@ -26,7 +26,8 @@ public class OwnerTools {
         name = "list_owners",
         description = """
             飼い主を検索します。lastName を指定すると姓の前方一致で絞り込みます（省略時は全件）。
-            同意前は氏名・住所・電話などが仮名化されます。実名が必要な場合はユーザー同意後に grant_personal_data_consent を実行して再呼び出ししてください。""",
+            既定では氏名・住所・電話などは仮名化されます。実名が必要な場合は、その都度ユーザーに同意を確認し、
+            grant_personal_data_consent（confirmed=true）のあと本ツールを再実行してください（同意は実名返却 1 回で消費）。""",
         annotations = @McpTool.McpAnnotations(readOnlyHint = true, destructiveHint = false)
     )
     public List<Owner> listOwners(
@@ -39,7 +40,8 @@ public class OwnerTools {
         name = "get_owner",
         description = """
             飼い主 ID を指定して、ペットと来院記録を含む詳細を取得します。
-            同意前は氏名・住所・電話・ペット名などが仮名化されます。実名が必要な場合はユーザー同意後に grant_personal_data_consent を実行して再呼び出ししてください。""",
+            既定では氏名・住所・電話・ペット名などは仮名化されます。実名が必要な場合は、その都度ユーザーに同意を確認し、
+            grant_personal_data_consent（confirmed=true）のあと本ツールを再実行してください（同意は実名返却 1 回で消費）。""",
         annotations = @McpTool.McpAnnotations(readOnlyHint = true, destructiveHint = false)
     )
     public Owner getOwner(

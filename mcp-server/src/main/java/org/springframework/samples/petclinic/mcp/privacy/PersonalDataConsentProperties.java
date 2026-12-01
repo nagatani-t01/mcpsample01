@@ -10,7 +10,8 @@ public class PersonalDataConsentProperties {
 
     /**
      * When true, personal data in tool results is protected until
-     * {@code grant_personal_data_consent} is called for the MCP session.
+     * {@code grant_personal_data_consent} is called. Consent is one-shot
+     * (consumed by the next personal-data tool response).
      */
     private boolean consentRequired = true;
 
