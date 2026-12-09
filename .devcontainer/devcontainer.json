@@ -17,9 +17,6 @@
   },
   "postCreateCommand": "bash .devcontainer/install-node.sh && bash .devcontainer/setup-playwright.sh",
   "postStartCommand": "bash -lc 'command -v npm >/dev/null || bash .devcontainer/install-node.sh'",
-  "containerEnv": {
-    "PATH": "/workspace/.tools/node/bin:/usr/local/bin:${containerEnv:PATH}"
-  },
   "customizations": {
     "vscode": {
       "extensions": [
