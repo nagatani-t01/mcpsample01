@@ -6,8 +6,10 @@ import { url, submitForm } from '../../util';
 import Input from '../form/Input';
 import DateInput from '../form/DateInput';
 import SelectInput from '../form/SelectInput';
+import { NotEmpty } from '../form/Constraints';
+import { hasFieldErrors } from '../form/formValidity';
 
-import { IError, IOwner, IEditablePet, IRouterContext, ISelectOption } from '../../types';
+import { IError, IOwner, IEditablePet, IRouterContext, ISelectOption, IFieldError } from '../../types';
 
 interface IPetEditorProps {
   pet: IEditablePet;
@@ -36,8 +38,22 @@ export default class PetEditor extends React.Component<IPetEditorProps, IPetEdit
     this.state = { editablePet: Object.assign({}, props.pet ) };
   }
 
+  isSubmitEnabled(): boolean {
+    const { editablePet, error } = this.state;
+    if (!editablePet || hasFieldErrors(error)) {
+      return false;
+    }
+    const hasName = NotEmpty.validate(editablePet.name);
+    const hasBirthDate = !!editablePet.birthDate;
+    const hasType = editablePet.typeId !== null && editablePet.typeId !== undefined && String(editablePet.typeId) !== '';
+    return hasName && hasBirthDate && hasType;
+  }
+
   onSubmit(event) {
     event.preventDefault();
+    if (!this.isSubmitEnabled()) {
+      return;
+    }
 
     const { owner, pettypes } = this.props;
     const { editablePet } = this.state;
@@ -65,11 +81,15 @@ export default class PetEditor extends React.Component<IPetEditorProps, IPetEdit
     });
   }
 
-  onInputChange(name: string, value: string) {
-    const { editablePet } = this.state;
+  onInputChange(name: string, value: string, fieldError: IFieldError) {
+    const { editablePet, error } = this.state;
     const modifiedPet = Object.assign({}, editablePet, { [name]: value });
+    const newFieldErrors = error ? Object.assign({}, error.fieldErrors, {[name]: fieldError }) : {[name]: fieldError };
 
-    this.setState({ editablePet: modifiedPet });
+    this.setState({
+      editablePet: modifiedPet,
+      error: { fieldErrors: newFieldErrors }
+    });
   }
 
   render() {
@@ -77,6 +97,7 @@ export default class PetEditor extends React.Component<IPetEditorProps, IPetEdit
     const { editablePet, error } = this.state;
 
     const formLabel = editablePet.isNew ? 'ペットの登録' : 'ペットの更新';
+    const submitEnabled = this.isSubmitEnabled();
 
     return (
       <span>
@@ -88,13 +109,13 @@ export default class PetEditor extends React.Component<IPetEditorProps, IPetEdit
               <div className='col-sm-10'>{owner.lastName} {owner.firstName}</div>
             </div>
 
-            <Input object={editablePet} error={error} label='名前' name='name' onChange={this.onInputChange} />
+            <Input object={editablePet} error={error} constraint={NotEmpty} label='名前' name='name' onChange={this.onInputChange} />
             <DateInput object={editablePet} error={error} label='生年月日' name='birthDate' onChange={this.onInputChange} />
             <SelectInput object={editablePet} error={error} label='種別' name='typeId' options={pettypes} onChange={this.onInputChange} />
           </div>
           <div className='form-group'>
             <div className='col-sm-offset-2 col-sm-10'>
-              <button className='btn btn-default' type='submit' onClick={this.onSubmit}>{formLabel}</button>
+              <button className='btn btn-default' type='submit' onClick={this.onSubmit} disabled={!submitEnabled}>{formLabel}</button>
             </div>
           </div>
         </form>
