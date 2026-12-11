@@ -1,0 +1,42 @@
+=== backend ./mvnw -B test ===
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.361 s -- in org.springframework.samples.petclinic.rest.controller.PetTypeRestControllerTests
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 185, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  51.354 s
+[INFO] Finished at: 2026-12-11T06:31:58Z
+[INFO] ------------------------------------------------------------------------
+
+=== mcp-server ./mvnw -B test ===
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.971 s
+[INFO] Finished at: 2026-12-11T06:32:03Z
+[INFO] ------------------------------------------------------------------------
+
+=== client npm test ===
+      Submitting to POST http://localhost:9966/petclinic/some-enzyme
+
+      at log (src/util/index.tsx:55:11)
+
+    console.log
+      Submitting to PUT http://localhost:9966/petclinic/somewhere
+
+      at log (src/util/index.tsx:55:11)
+
+
+Test Suites: 4 passed, 4 total
+Tests:       18 passed, 18 total
+Snapshots:   0 total
+Time:        0.862 s, estimated 1 s
+Ran all test suites.

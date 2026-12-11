@@ -1,9 +1,10 @@
 import * as React from 'react';
 
-import { IOwner, IPet, IPetType, IVisit, IError, IRouterContext } from '../../types';
+import { IOwner, IPet, IPetType, IVisit, IError, IRouterContext, IFieldError } from '../../types';
 
 import { url, submitForm } from '../../util';
 import { NotEmpty } from '../form/Constraints';
+import { hasFieldErrors } from '../form/formValidity';
 
 import DateInput from '../form/DateInput';
 import Input from '../form/Input';
@@ -54,8 +55,19 @@ export default class VisitsPage extends React.Component<IVisitsPageProps, IVisit
     }
   }
 
+  isSubmitEnabled(): boolean {
+    const { visit, error } = this.state || {} as IVisitsPageState;
+    if (!visit || hasFieldErrors(error)) {
+      return false;
+    }
+    return !!visit.date && NotEmpty.validate(visit.description);
+  }
+
   onSubmit(event) {
     event.preventDefault();
+    if (!this.isSubmitEnabled()) {
+      return;
+    }
 
     const petId = this.props.params.petId;
     const { owner, visit } = this.state;
@@ -78,11 +90,15 @@ export default class VisitsPage extends React.Component<IVisitsPageProps, IVisit
     });
   }
 
-  onInputChange(name: string, value: string) {
-    const { visit } = this.state;
+  onInputChange(name: string, value: string, fieldError: IFieldError) {
+    const { visit, error } = this.state;
+    const newFieldErrors = error ? Object.assign({}, error.fieldErrors, {[name]: fieldError }) : {[name]: fieldError };
 
     this.setState(
-      { visit: Object.assign({}, visit, { [name]: value }) }
+      {
+        visit: Object.assign({}, visit, { [name]: value }),
+        error: { fieldErrors: newFieldErrors }
+      }
     );
   }
 
@@ -95,6 +111,7 @@ export default class VisitsPage extends React.Component<IVisitsPageProps, IVisit
     const petId = this.props.params.petId;
 
     const pet = owner.pets.find(candidate => candidate.id.toString() === petId);
+    const submitEnabled = this.isSubmitEnabled();
 
     return (
       <div>
@@ -109,7 +126,7 @@ export default class VisitsPage extends React.Component<IVisitsPageProps, IVisit
           </div>
           <div className='form-group'>
             <div className='col-sm-offset-2 col-sm-10'>
-              <button className='btn btn-default' type='submit' onClick={this.onSubmit}>来院を追加</button>
+              <button className='btn btn-default' type='submit' onClick={this.onSubmit} disabled={!submitEnabled}>来院を追加</button>
             </div>
           </div>
         </form>
@@ -117,5 +134,3 @@ export default class VisitsPage extends React.Component<IVisitsPageProps, IVisit
     );
   }
 }
-
-
