@@ -8,7 +8,7 @@
 | ID | TODO.md の項目 | 状態 | ブランチ / PR | 最終結果 | 失敗理由 |
 | --- | --- | --- | --- | --- | --- |
 | T-001 | 多言語化（localization） | done | `auto/T-001-20261211-140046` / https://github.com/nagatani-t01/mcpsample01/pull/2 | サーバー検証メッセージ日本語化・locale=ja・Jestゲート最小修正。記録: `runs/T-001/20261211-140046/` | - |
-| T-002 | サーバーとクライアントで、バリデーションのエラーメッセージを揃える | pr-open | `auto/T-002-20261211-142242` / https://github.com/nagatani-t01/mcpsample01/pull/3 | NotEmpty/Digits 文言と電話桁数をサーバー・クライアントで一致。記録: `runs/T-002/20261211-142242/` | - |
+| T-002 | サーバーとクライアントで、バリデーションのエラーメッセージを揃える | pr-open | `auto/T-002-20261211-142242` / https://github.com/nagatani-t01/mcpsample01/pull/3 | NotEmpty/Digits 一致。電話は仕様どおり11桁（人修正後ゲート再計測 OK）。記録: `runs/T-002/20261211-142242/` / 再計測 `runs/T-002/20261211-151906/` | - |
 | T-003 | フォームにエラーがないときだけ送信できるようにする | todo | - | - | - |
 | T-004 | `<a ... />` を `<Link ... />` に置き換える | todo | - | - | - |
 | T-005 | テーブルをソート可能なテーブルにする（Table => Sortable Table） | todo | - | - | - |
