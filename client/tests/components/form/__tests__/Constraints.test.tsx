@@ -35,8 +35,8 @@ describe('Constraints', () => {
       expect(Constraints.Digits(3).validate('1234')).toBe(false);
     });
     it('should use the same message pattern as server ValidationMessages', () => {
-      // Owner.telephone is Digits(10) on both sides
-      expect(Constraints.Digits(10).message).toBe('10桁以内の数字で入力してください');
+      // Owner.telephone is Digits(11) on both sides
+      expect(Constraints.Digits(11).message).toBe('11桁以内の数字で入力してください');
     });
   });
 });

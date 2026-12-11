@@ -75,7 +75,7 @@ class ValidatorTests {
         owner.setLastName("山田");
         owner.setAddress("住所");
         owner.setCity("東京");
-        owner.setTelephone("12345678901"); // 11 digits > integer=10
+        owner.setTelephone("123456789012"); // 12 digits > integer=11
 
         Validator validator = createValidator();
         Set<ConstraintViolation<Owner>> constraintViolations = validator.validate(owner);
@@ -83,8 +83,8 @@ class ValidatorTests {
         assertThat(constraintViolations.size()).isEqualTo(1);
         ConstraintViolation<Owner> violation = constraintViolations.iterator().next();
         assertThat(violation.getPropertyPath().toString()).isEqualTo("telephone");
-        // client Digits(10).message と同一文言
-        assertThat(violation.getMessage()).isEqualTo("10桁以内の数字で入力してください");
+        // client Digits(11).message と同一文言
+        assertThat(violation.getMessage()).isEqualTo("11桁以内の数字で入力してください");
     }
 
 }
