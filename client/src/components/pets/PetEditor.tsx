@@ -6,6 +6,7 @@ import { url, submitForm } from '../../util';
 import Input from '../form/Input';
 import DateInput from '../form/DateInput';
 import SelectInput from '../form/SelectInput';
+import { t } from '../../i18n';
 
 import { IError, IOwner, IEditablePet, IRouterContext, ISelectOption } from '../../types';
 
@@ -76,7 +77,7 @@ export default class PetEditor extends React.Component<IPetEditorProps, IPetEdit
     const { owner, pettypes } = this.props;
     const { editablePet, error } = this.state;
 
-    const formLabel = editablePet.isNew ? 'ペットの登録' : 'ペットの更新';
+    const formLabel = editablePet.isNew ? t('pet.new') : t('pet.edit');
 
     return (
       <span>
@@ -84,13 +85,13 @@ export default class PetEditor extends React.Component<IPetEditorProps, IPetEdit
         <form className='form-horizontal' method='POST' action={url('/api/owner')}>
           <div className='form-group has-feedback'>
             <div className='form-group'>
-              <label className='col-sm-2 control-label'>飼い主</label>
+              <label className='col-sm-2 control-label'>{t('pet.owner')}</label>
               <div className='col-sm-10'>{owner.lastName} {owner.firstName}</div>
             </div>
 
-            <Input object={editablePet} error={error} label='名前' name='name' onChange={this.onInputChange} />
-            <DateInput object={editablePet} error={error} label='生年月日' name='birthDate' onChange={this.onInputChange} />
-            <SelectInput object={editablePet} error={error} label='種別' name='typeId' options={pettypes} onChange={this.onInputChange} />
+            <Input object={editablePet} error={error} label={t('pet.name')} name='name' onChange={this.onInputChange} />
+            <DateInput object={editablePet} error={error} label={t('pet.birthDate')} name='birthDate' onChange={this.onInputChange} />
+            <SelectInput object={editablePet} error={error} label={t('pet.type')} name='typeId' options={pettypes} onChange={this.onInputChange} />
           </div>
           <div className='form-group'>
             <div className='col-sm-offset-2 col-sm-10'>

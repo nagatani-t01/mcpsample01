@@ -1,6 +1,7 @@
 import * as React from 'react';
 
 import { IOwner } from '../../types';
+import { t } from '../../i18n';
 
 const renderRow = (owner: IOwner) => (
   <tr key={owner.id}>
@@ -19,16 +20,16 @@ const renderRow = (owner: IOwner) => (
 
 const renderOwners = (owners: IOwner[]) => (
   <section>
-    <h2>{owners.length} 件の飼い主が見つかりました</h2>
+    <h2>{t('owner.found', { count: owners.length })}</h2>
     <table className='table table-striped'>
       <thead>
         <tr>
-          <th>氏名</th>
-          <th className='hidden-sm hidden-xs'>住所</th>
-          <th>市区町村</th>
-          <th>電話番号</th>
-          <th className='hidden-xs'>ペット</th>
-          <th className='hidden-xs'>ペットの種類</th>
+          <th>{t('table.name')}</th>
+          <th className='hidden-sm hidden-xs'>{t('table.address')}</th>
+          <th>{t('table.city')}</th>
+          <th>{t('table.telephone')}</th>
+          <th className='hidden-xs'>{t('table.pets')}</th>
+          <th className='hidden-xs'>{t('table.petTypes')}</th>
         </tr>
       </thead>
       <tbody>

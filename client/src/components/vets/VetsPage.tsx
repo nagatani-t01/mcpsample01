@@ -2,6 +2,7 @@ import * as React from 'react';
 
 import { IRouter, Link } from 'react-router';
 import { url } from '../../util';
+import { t } from '../../i18n';
 
 import { IVet } from '../../types';
 
@@ -28,17 +29,17 @@ export default class VetsPage extends React.Component<void, IVetsPageState> {
     const { vets } = this.state;
 
     if (!vets) {
-      return <h2>獣医師</h2>;
+      return <h2>{t('vets.title')}</h2>;
     }
 
     return (
       <span>
-        <h2>獣医師</h2>
+        <h2>{t('vets.title')}</h2>
         <table className='table table-striped'>
           <thead>
             <tr>
-              <th>氏名</th>
-              <th>専門</th>
+              <th>{t('vets.name')}</th>
+              <th>{t('vets.specialties')}</th>
             </tr>
           </thead>
           <tbody>
@@ -46,7 +47,7 @@ export default class VetsPage extends React.Component<void, IVetsPageState> {
             {vets.map(vet => (
               <tr key={vet.id}>
                 <td>{vet.lastName} {vet.firstName}</td>
-                <td>{vet.specialties.length > 0 ? vet.specialties.map(specialty => specialty.name).join('、') : 'なし'}</td>
+                <td>{vet.specialties.length > 0 ? vet.specialties.map(specialty => specialty.name).join('、') : t('vets.none')}</td>
               </tr>
             ))}
           </tbody>

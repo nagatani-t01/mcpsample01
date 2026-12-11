@@ -6,6 +6,7 @@ import { url, submitForm } from '../../util';
 import Input from '../form/Input';
 
 import { Digits, NotEmpty } from '../form/Constraints';
+import { t } from '../../i18n';
 
 import { IInputChangeHandler, IFieldError, IError, IOwner, IRouterContext } from '../../types';
 
@@ -69,18 +70,18 @@ export default class OwnerEditor extends React.Component<IOwnerEditorProps, IOwn
     const { owner, error } = this.state;
     return (
       <span>
-        <h2>{owner.isNew ? '飼い主の新規登録' : '飼い主の編集'}</h2>
+        <h2>{owner.isNew ? t('owner.new') : t('owner.edit')}</h2>
         <form className='form-horizontal' method='POST' action={url('/api/owner')}>
           <div className='form-group has-feedback'>
-            <Input object={owner} error={error} constraint={NotEmpty} label='名' name='firstName' onChange={this.onInputChange} />
-            <Input object={owner} error={error} constraint={NotEmpty} label='姓' name='lastName' onChange={this.onInputChange} />
-            <Input object={owner} error={error} constraint={NotEmpty} label='住所' name='address' onChange={this.onInputChange} />
-            <Input object={owner} error={error} constraint={NotEmpty} label='市区町村' name='city' onChange={this.onInputChange} />
-            <Input object={owner} error={error} constraint={Digits(11)} label='電話番号' name='telephone' onChange={this.onInputChange} />
+            <Input object={owner} error={error} constraint={NotEmpty} label={t('owner.firstName')} name='firstName' onChange={this.onInputChange} />
+            <Input object={owner} error={error} constraint={NotEmpty} label={t('owner.lastName')} name='lastName' onChange={this.onInputChange} />
+            <Input object={owner} error={error} constraint={NotEmpty} label={t('owner.address')} name='address' onChange={this.onInputChange} />
+            <Input object={owner} error={error} constraint={NotEmpty} label={t('owner.city')} name='city' onChange={this.onInputChange} />
+            <Input object={owner} error={error} constraint={Digits(11)} label={t('owner.telephone')} name='telephone' onChange={this.onInputChange} />
           </div>
           <div className='form-group'>
             <div className='col-sm-offset-2 col-sm-10'>
-              <button className='btn btn-default' type='submit' onClick={this.onSubmit}>{owner.isNew ? '登録' : '更新'}</button>
+              <button className='btn btn-default' type='submit' onClick={this.onSubmit}>{owner.isNew ? t('owner.register') : t('owner.update')}</button>
             </div>
           </div>
         </form>

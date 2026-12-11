@@ -1,6 +1,6 @@
 # To be done
 - [x] missing pages
-- [ ] localization
+- [x] localization
 - [ ] align error messages in validations from server and client
 - [ ] Submitting a form should only be possible if no errors in form
 - [ ] Replace <a ... /> with <Link ... />
