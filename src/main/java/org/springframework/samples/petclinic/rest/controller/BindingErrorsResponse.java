@@ -45,11 +45,11 @@ public class BindingErrorsResponse {
     public BindingErrorsResponse(Integer pathId, Integer bodyId) {
         boolean onlyBodyIdSpecified = pathId == null && bodyId != null;
         if (onlyBodyIdSpecified) {
-            addBodyIdError(bodyId, "must not be specified");
+            addBodyIdError(bodyId, "指定できません");
         }
         boolean bothIdsSpecified = pathId != null && bodyId != null;
         if (bothIdsSpecified && !pathId.equals(bodyId)) {
-            addBodyIdError(bodyId, String.format("does not match pathId: %d", pathId));
+            addBodyIdError(bodyId, String.format("パスの ID（%d）と一致しません", pathId));
         }
     }
 

@@ -1,0 +1,11 @@
+{
+  "title": "T-001 localization（1つのセッションで両役割を演じた記録）",
+  "messages": [
+    {"speaker": "実装エージェント", "time": "14:00", "text": "T-001（localization）を選び in-progress にしました。UI・DBシードは日本語済み。残作業はサーバー検証メッセージの日本語化と locale 固定です。"},
+    {"speaker": "レビューエージェント", "time": "14:01", "text": "範囲は妥当です。i18n ライブラリ追加はしないでください。ValidationMessages と messages.properties、BindingErrorsResponse、HTML lang に留めてください。ゲート全通過が必須です。"},
+    {"speaker": "実装エージェント", "time": "14:03", "text": "実装しました。backend/mcp/webpack は成功。Jest は babel-preset-es2015 非互換で失敗しました。"},
+    {"speaker": "レビューエージェント", "time": "14:04", "text": "差し戻し。PR 不可。webpack.docker と同じ @babel presets で Jest transform を直し、壊れた期待値（API URL・204 body）も最小修正してください。テスト削除や skip は禁止です。"},
+    {"speaker": "実装エージェント", "time": "14:05", "text": "package.json の Jest transform を修正し、util.test の URL 期待値と fetch-mock の 204 対応を直しました。Jest 13/13 成功。全ゲート再計測も成功です。"},
+    {"speaker": "レビューエージェント", "time": "14:06", "text": "差分は T-001 本体＋ゲート通過のための最小 Jest 修正。範囲逸脱の依存追加なし。PR 可否: 可。ブランチを切ってこのリポジトリに PR を作成してください。エージェントは done にしないこと。"}
+  ]
+}
