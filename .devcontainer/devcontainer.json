@@ -11,12 +11,12 @@
   "shutdownAction": "stopCompose",
   "overrideCommand": false,
   "remoteEnv": {
-    "PATH": "/workspace/.tools/node/bin:/usr/local/bin:${containerEnv:PATH}",
+    "PATH": "/workspace/.tools/gh/bin:/workspace/.tools/node/bin:/usr/local/bin:${containerEnv:PATH}",
     "PLAYWRIGHT_BASE_URL": "http://frontend:4444",
     "PLAYWRIGHT_BROWSERS_PATH": "/workspace/e2e/.browsers"
   },
-  "postCreateCommand": "bash .devcontainer/install-node.sh && bash .devcontainer/setup-playwright.sh",
-  "postStartCommand": "bash -lc 'command -v npm >/dev/null || bash .devcontainer/install-node.sh'",
+  "postCreateCommand": "bash .devcontainer/install-node.sh && bash .devcontainer/install-github-cli.sh && bash .devcontainer/setup-playwright.sh",
+  "postStartCommand": "bash -lc 'command -v npm >/dev/null || bash .devcontainer/install-node.sh; command -v gh >/dev/null || bash .devcontainer/install-github-cli.sh'",
   "customizations": {
     "vscode": {
       "extensions": [

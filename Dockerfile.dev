@@ -3,15 +3,20 @@
 FROM eclipse-temurin:17-jdk
 WORKDIR /workspace
 
-# git + Node.js 20（Playwright E2E 用。Dev Container Feature に依存しない）
+# git + GitHub CLI (gh) + Node.js 20（Playwright E2E / 自律開発ループの PR 作成用）
 ARG NODE_VERSION=v20.18.1
+ARG GH_VERSION=2.63.2
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git ca-certificates curl \
     && ARCH="$(uname -m)" \
-    && case "$ARCH" in x86_64) NODE_ARCH=x64 ;; aarch64|arm64) NODE_ARCH=arm64 ;; *) echo "unsupported: $ARCH"; exit 1 ;; esac \
+    && case "$ARCH" in x86_64) NODE_ARCH=x64; GH_ARCH=amd64 ;; aarch64|arm64) NODE_ARCH=arm64; GH_ARCH=arm64 ;; *) echo "unsupported: $ARCH"; exit 1 ;; esac \
     && curl -fsSL "https://nodejs.org/dist/${NODE_VERSION}/node-${NODE_VERSION}-linux-${NODE_ARCH}.tar.gz" \
       | tar -xz -C /usr/local --strip-components=1 \
-    && node -v && npm -v \
+    && curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${GH_ARCH}.tar.gz" \
+      | tar -xz -C /tmp \
+    && install -m 0755 "/tmp/gh_${GH_VERSION}_linux_${GH_ARCH}/bin/gh" /usr/local/bin/gh \
+    && rm -rf "/tmp/gh_${GH_VERSION}_linux_${GH_ARCH}" \
+    && node -v && npm -v && gh --version \
     && rm -rf /var/lib/apt/lists/*
 # The repository is bind-mounted from the host (owned by another UID),
 # so allow git to operate on it.
