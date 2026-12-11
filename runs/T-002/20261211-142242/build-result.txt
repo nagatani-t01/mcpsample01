@@ -1,0 +1,47 @@
+assets by path fonts/*.svg 550 KiB
+  asset fonts/varela_round-webfont.svg 362 KiB [compared for emit] [from: src/styles/fonts/varela_round-webfont.svg] [big] (auxiliary name: main)
+  + 2 assets
+assets by path fonts/*.ttf 148 KiB
+  asset fonts/varela_round-webfont.ttf 61.6 KiB [compared for emit] [from: src/styles/fonts/varela_round-webfont.ttf] (auxiliary name: main)
+  + 2 assets
+assets by path fonts/*.woff 78.5 KiB
+  asset fonts/varela_round-webfont.woff 31.9 KiB [compared for emit] [from: src/styles/fonts/varela_round-webfont.woff] (auxiliary name: main)
+  + 2 assets
+assets by path fonts/*.eot 68.4 KiB
+  asset fonts/varela_round-webfont.eot 28.3 KiB [compared for emit] [from: src/styles/fonts/varela_round-webfont.eot] (auxiliary name: main)
+  asset fonts/montserrat-webfont.eot 20.5 KiB [compared for emit] [from: src/styles/fonts/montserrat-webfont.eot] (auxiliary name: main)
+  asset fonts/glyphicons-halflings-regular.eot 19.7 KiB [compared for emit] [from: node_modules/bootstrap/fonts/glyphicons-halflings-regular.eot] (auxiliary name: main)
+asset bundle.js 1020 KiB [emitted] [compared for emit] [minimized] [big] (name: main) 2 related assets
+asset fonts/glyphicons-halflings-regular.woff2 17.6 KiB [compared for emit] [from: node_modules/bootstrap/fonts/glyphicons-halflings-regular.woff2] (auxiliary name: main)
+orphan modules 44.1 KiB [orphan] 29 modules
+runtime modules 1.51 KiB 8 modules
+javascript modules 2.02 MiB
+  modules by path ./node_modules/ 1.58 MiB 444 modules
+  modules by path ./src/ 446 KiB
+    ./src/main.tsx + 29 modules 44.8 KiB [built] [code generated]
+    ./src/styles/less/petclinic.less 1.26 KiB [built] [code generated]
+    ./node_modules/css-loader/dist/cjs.js!./node_modules/less-loader/dist/cjs.js!./src/styles/less/petclinic.less 400 KiB [built] [code generated]
+asset modules 14.5 KiB (javascript) 863 KiB (asset)
+  modules by path ./src/ 14.3 KiB (javascript) 652 KiB (asset)
+    modules by path ./src/styles/fonts/ 336 bytes (javascript) 652 KiB (asset) 8 modules
+    modules by path ./src/styles/images/*.png 13.9 KiB 2 modules
+  modules by path ./node_modules/ 210 bytes (javascript) 211 KiB (asset)
+    ./node_modules/bootstrap/fonts/glyphicons-halflings-regular.eot 42 bytes (javascript) 19.7 KiB (asset) [built] [code generated]
+    + 4 modules
+
+WARNING in asset size limit: The following asset(s) exceed the recommended size limit (244 KiB).
+This can impact web performance.
+Assets: 
+  bundle.js (1020 KiB)
+  fonts/varela_round-webfont.svg (362 KiB)
+
+WARNING in entrypoint size limit: The following entrypoint(s) combined asset size exceeds the recommended limit (244 KiB). This can impact web performance.
+Entrypoints:
+  main (1020 KiB)
+      bundle.js
+
+WARNING in webpack performance recommendations: 
+You can limit the size of your bundles by using import() or require.ensure to lazy load some parts of your application.
+For more info visit https://webpack.js.org/guides/code-splitting/
+
+webpack 5.94.0 compiled with 3 warnings in 9114 ms

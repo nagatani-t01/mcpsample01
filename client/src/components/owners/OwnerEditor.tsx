@@ -76,7 +76,7 @@ export default class OwnerEditor extends React.Component<IOwnerEditorProps, IOwn
             <Input object={owner} error={error} constraint={NotEmpty} label='姓' name='lastName' onChange={this.onInputChange} />
             <Input object={owner} error={error} constraint={NotEmpty} label='住所' name='address' onChange={this.onInputChange} />
             <Input object={owner} error={error} constraint={NotEmpty} label='市区町村' name='city' onChange={this.onInputChange} />
-            <Input object={owner} error={error} constraint={Digits(11)} label='電話番号' name='telephone' onChange={this.onInputChange} />
+            <Input object={owner} error={error} constraint={Digits(10)} label='電話番号' name='telephone' onChange={this.onInputChange} />
           </div>
           <div className='form-group'>
             <div className='col-sm-offset-2 col-sm-10'>
