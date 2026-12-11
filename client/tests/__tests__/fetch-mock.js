@@ -35,7 +35,10 @@ function ResponseWrapper(body, init) {
     return response;
   }
 
-  return new ActualResponse(body, init);
+  // Node's undici Response rejects a body for 204/205/304.
+  const status = init && init.status;
+  const bodyAllowed = status !== 204 && status !== 205 && status !== 304;
+  return new ActualResponse(bodyAllowed ? body : null, init);
 }
 
 const fetch = jest.fn();

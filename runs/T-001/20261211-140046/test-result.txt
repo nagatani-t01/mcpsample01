@@ -1,0 +1,60 @@
+=== backend ./mvnw -B test ===
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.551 s -- in org.springframework.samples.petclinic.rest.controller.PetTypeRestControllerTests
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 183, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  59.745 s
+[INFO] Finished at: 2026-12-11T05:05:18Z
+[INFO] ------------------------------------------------------------------------
+
+=== mcp-server ./mvnw -B test ===
+05:05:23.752 [main] INFO org.springframework.samples.petclinic.mcp.privacy.PersonalDataConsentAspect -- [mcp-trace] personal-data phase=masked name=get_owner session=test-session
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.197 s -- in org.springframework.samples.petclinic.mcp.privacy.PersonalDataConsentAspectTests
+[INFO] Running org.springframework.samples.petclinic.mcp.privacy.PersonalDataMaskerTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in org.springframework.samples.petclinic.mcp.privacy.PersonalDataMaskerTests
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.035 s
+[INFO] Finished at: 2026-12-11T05:05:23Z
+[INFO] ------------------------------------------------------------------------
+
+=== client npm test ===
+      at createRendererCompatible (node_modules/enzyme/build/react-compat.js:157:22)
+      at new ShallowWrapper (node_modules/enzyme/build/ShallowWrapper.js:125:62)
+      at shallow (node_modules/enzyme/build/shallow.js:19:10)
+      at Object.<anonymous> (tests/components/form/__tests__/Input.test.tsx:33:26)
+
+PASS tests/__tests__/util.test.tsx
+  ● Console
+
+    console.log
+      Submitting to POST http://localhost:9966/petclinic/some-enzyme
+
+      at log (src/util/index.tsx:55:11)
+
+    console.log
+      Submitting to PUT http://localhost:9966/petclinic/somewhere
+
+      at log (src/util/index.tsx:55:11)
+
+PASS tests/components/form/__tests__/Constraints.test.tsx
+
+Test Suites: 3 passed, 3 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        0.777 s, estimated 1 s
+Ran all test suites.

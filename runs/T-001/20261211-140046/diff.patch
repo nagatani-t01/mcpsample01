@@ -1,0 +1,162 @@
+diff --git a/client/package.json b/client/package.json
+index 7281a86..b960afd 100644
+--- a/client/package.json
++++ b/client/package.json
+@@ -58,12 +58,25 @@
+     "webpack-dev-server": "^1.14.1"
+   },
+   "jest": {
+-    "scriptPreprocessor": "./node_modules/ts-jest/preprocessor.js",
+     "testRegex": "(/__tests__/.*\\.(test|spec))\\.(ts|tsx|js)$",
+     "moduleFileExtensions": [
+       "ts",
+       "tsx",
+       "js"
+-    ]
++    ],
++    "transform": {
++      "^.+\\.(ts|tsx|js)$": [
++        "babel-jest",
++        {
++          "babelrc": false,
++          "configFile": false,
++          "presets": [
++            ["@babel/preset-env", { "targets": { "node": "current" } }],
++            ["@babel/preset-react", { "runtime": "classic" }],
++            "@babel/preset-typescript"
++          ]
++        }
++      ]
++    }
+   }
+ }
+diff --git a/client/public/index.html b/client/public/index.html
+index b393d3f..6320b1e 100644
+--- a/client/public/index.html
++++ b/client/public/index.html
+@@ -1,6 +1,6 @@
+ <!DOCTYPE html>
+ <html>
+-  <head lang="en">
++  <head lang="ja">
+     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+     <meta charset="UTF-8">
+     <meta http-equiv="X-UA-Compatible" content="IE=edge">
+diff --git a/client/tests/__tests__/fetch-mock.js b/client/tests/__tests__/fetch-mock.js
+index de3dfbf..dc88a7a 100644
+--- a/client/tests/__tests__/fetch-mock.js
++++ b/client/tests/__tests__/fetch-mock.js
+@@ -35,7 +35,10 @@ function ResponseWrapper(body, init) {
+     return response;
+   }
+ 
+-  return new ActualResponse(body, init);
++  // Node's undici Response rejects a body for 204/205/304.
++  const status = init && init.status;
++  const bodyAllowed = status !== 204 && status !== 205 && status !== 304;
++  return new ActualResponse(bodyAllowed ? body : null, init);
+ }
+ 
+ const fetch = jest.fn();
+diff --git a/client/tests/__tests__/util.test.tsx b/client/tests/__tests__/util.test.tsx
+index 1cefaff..d1d2c46 100644
+--- a/client/tests/__tests__/util.test.tsx
++++ b/client/tests/__tests__/util.test.tsx
+@@ -10,7 +10,7 @@ const fetchMock: any = fetch;
+ describe('util', () => {
+   describe('url', () => {
+     it('returns url with full path', () => {
+-      expect(url('xxx')).toBe('http://localhost:8080/xxx');
++      expect(url('xxx')).toBe('http://localhost:9966/petclinic/xxx');
+     });
+   });
+ 
+@@ -22,7 +22,7 @@ describe('util', () => {
+       return submitForm('POST', '/some-enzyme', { name: 'Test' }, (status, response) => {
+         // make sure request data is passed to fetch as expected 
+         expect(fetchMock.mock.calls.length).toBe(1);
+-        expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:8080/some-enzyme');
++        expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:9966/petclinic/some-enzyme');
+         expect(fetchMock.mock.calls[0][1].method).toBe('POST');
+         expect(fetchMock.mock.calls[0][1].body).toEqual(JSON.stringify({ name: 'Test' }));
+ 
+diff --git a/src/main/java/org/springframework/samples/petclinic/rest/controller/BindingErrorsResponse.java b/src/main/java/org/springframework/samples/petclinic/rest/controller/BindingErrorsResponse.java
+index 0c77284..a691446 100644
+--- a/src/main/java/org/springframework/samples/petclinic/rest/controller/BindingErrorsResponse.java
++++ b/src/main/java/org/springframework/samples/petclinic/rest/controller/BindingErrorsResponse.java
+@@ -45,11 +45,11 @@ public class BindingErrorsResponse {
+     public BindingErrorsResponse(Integer pathId, Integer bodyId) {
+         boolean onlyBodyIdSpecified = pathId == null && bodyId != null;
+         if (onlyBodyIdSpecified) {
+-            addBodyIdError(bodyId, "must not be specified");
++            addBodyIdError(bodyId, "指定できません");
+         }
+         boolean bothIdsSpecified = pathId != null && bodyId != null;
+         if (bothIdsSpecified && !pathId.equals(bodyId)) {
+-            addBodyIdError(bodyId, String.format("does not match pathId: %d", pathId));
++            addBodyIdError(bodyId, String.format("パスの ID（%d）と一致しません", pathId));
+         }
+     }
+ 
+diff --git a/src/main/resources/application.properties b/src/main/resources/application.properties
+index 2aa7224..48de85a 100644
+--- a/src/main/resources/application.properties
++++ b/src/main/resources/application.properties
+@@ -24,6 +24,8 @@ server.port=9966
+ server.servlet.context-path=/petclinic/
+ 
+ spring.messages.basename=messages/messages
++spring.web.locale=ja
++spring.web.locale-resolver=fixed
+ spring.jpa.open-in-view=false
+ 
+ logging.level.org.springframework=INFO
+diff --git a/src/main/resources/messages/messages.properties b/src/main/resources/messages/messages.properties
+index 173417a..d1dd4ca 100644
+--- a/src/main/resources/messages/messages.properties
++++ b/src/main/resources/messages/messages.properties
+@@ -1,8 +1,8 @@
+-welcome=Welcome
+-required=is required
+-notFound=has not been found
+-duplicate=is already in use
+-nonNumeric=must be all numeric
+-duplicateFormSubmission=Duplicate form submission is not allowed
+-typeMismatch.date=invalid date
+-typeMismatch.birthDate=invalid date
++welcome=ようこそ
++required=は必須です
++notFound=は見つかりませんでした
++duplicate=は既に使用されています
++nonNumeric=は数字のみで入力してください
++duplicateFormSubmission=フォームの二重送信は許可されていません
++typeMismatch.date=日付の形式が正しくありません
++typeMismatch.birthDate=生年月日の形式が正しくありません
+diff --git a/src/main/resources/messages/messages_en.properties b/src/main/resources/messages/messages_en.properties
+index 05d519b..173417a 100644
+--- a/src/main/resources/messages/messages_en.properties
++++ b/src/main/resources/messages/messages_en.properties
+@@ -1 +1,8 @@
+-# This file is intentionally empty. Message look-ups will fall back to the default "messages.properties" file.
+\ No newline at end of file
++welcome=Welcome
++required=is required
++notFound=has not been found
++duplicate=is already in use
++nonNumeric=must be all numeric
++duplicateFormSubmission=Duplicate form submission is not allowed
++typeMismatch.date=invalid date
++typeMismatch.birthDate=invalid date
+diff --git a/src/test/resources/application.properties b/src/test/resources/application.properties
+index 31f3b80..00e6583 100644
+--- a/src/test/resources/application.properties
++++ b/src/test/resources/application.properties
+@@ -25,6 +25,8 @@ server.servlet.context-path=/petclinic/
+ spring.jpa.open-in-view=false
+ 
+ spring.messages.basename=messages/messages
++spring.web.locale=ja
++spring.web.locale-resolver=fixed
+ logging.level.org.springframework=INFO
+ #logging.level.org.springframework=DEBUG
+ 
