@@ -1,0 +1,667 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------< org.springframework.samples:spring-petclinic-rest >----------
+[INFO] Building spring-petclinic-rest 3.2.1
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco-maven-plugin:0.8.11:prepare-agent (default) @ spring-petclinic-rest ---
+[INFO] argLine set to -javaagent:/root/.m2/repository/org/jacoco/org.jacoco.agent/0.8.11/org.jacoco.agent-0.8.11-runtime.jar=destfile=/workspace/target/jacoco.exec,excludes=**/org/springframework/samples/petclinic/rest/dto/**:**/org/springframework/samples/petclinic/rest/api/**
+[INFO] 
+[INFO] --- openapi-generator-maven-plugin:6.3.0:generate (default) @ spring-petclinic-rest ---
+[INFO] Generating with dryRun=false
+[INFO] OpenAPI Generator: spring (server)
+[INFO] Generator 'spring' is considered stable.
+[INFO] ----------------------------------
+[INFO] Environment variable JAVA_POST_PROCESS_FILE not defined so the Java code may not be properly formatted. To define it, try 'export JAVA_POST_PROCESS_FILE="/usr/local/bin/clang-format -i"' (Linux/Mac)
+[INFO] NOTE: To enable file post-processing, 'enablePostProcessFile' must be set to `true` (--enable-post-process-file for CLI).
+[INFO] Invoker Package Name, originally not set, is now derived from api package name: org.springframework.samples.petclinic.rest
+[INFO] Inline schema created as Owner_allOf. To have complete control of the model name, set the `title` field or use the inlineSchemaNameMapping option (--inline-schema-name-mappings in CLI).
+[INFO] Inline schema created as Pet_allOf. To have complete control of the model name, set the `title` field or use the inlineSchemaNameMapping option (--inline-schema-name-mappings in CLI).
+[INFO] Inline schema created as Vet_allOf. To have complete control of the model name, set the `title` field or use the inlineSchemaNameMapping option (--inline-schema-name-mappings in CLI).
+[INFO] Inline schema created as Visit_allOf. To have complete control of the model name, set the `title` field or use the inlineSchemaNameMapping option (--inline-schema-name-mappings in CLI).
+[INFO] Inline schema created as PetType_allOf. To have complete control of the model name, set the `title` field or use the inlineSchemaNameMapping option (--inline-schema-name-mappings in CLI).
+[INFO] Processing operation failingRequest
+[INFO] Processing operation listOwners
+[INFO] Processing operation addOwner
+[INFO] Processing operation getOwner
+[INFO] Processing operation updateOwner
+[INFO] Processing operation deleteOwner
+[INFO] Processing operation addPetToOwner
+[INFO] Processing operation getOwnersPet
+[INFO] Processing operation updateOwnersPet
+[INFO] Processing operation addVisitToOwner
+[INFO] Processing operation listPetTypes
+[INFO] Processing operation addPetType
+[INFO] Processing operation getPetType
+[INFO] Processing operation updatePetType
+[INFO] Processing operation deletePetType
+[INFO] Processing operation listPets
+[INFO] Processing operation addPet
+[INFO] Processing operation getPet
+[INFO] Processing operation updatePet
+[INFO] Processing operation deletePet
+[INFO] Processing operation listVisits
+[INFO] Processing operation addVisit
+[INFO] Processing operation getVisit
+[INFO] Processing operation updateVisit
+[INFO] Processing operation deleteVisit
+[INFO] Processing operation listSpecialties
+[INFO] Processing operation addSpecialty
+[INFO] Processing operation getSpecialty
+[INFO] Processing operation updateSpecialty
+[INFO] Processing operation deleteSpecialty
+[INFO] Processing operation listVets
+[INFO] Processing operation addVet
+[INFO] Processing operation getVet
+[INFO] Processing operation updateVet
+[INFO] Processing operation deleteVet
+[INFO] Processing operation addUser
+[WARNING] allOf with multiple schemas defined. Using only the first one: OwnerFields
+[WARNING] allOf with multiple schemas defined. Using only the first one: PetFields
+[WARNING] allOf with multiple schemas defined. Using only the first one: VetFields
+[WARNING] allOf with multiple schemas defined. Using only the first one: VisitFields
+[WARNING] allOf with multiple schemas defined. Using only the first one: PetTypeFields
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/dto/OwnerAllOfDto.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/dto/OwnerDto.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/dto/OwnerFieldsDto.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/dto/PetAllOfDto.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/dto/PetDto.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/dto/PetFieldsDto.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/dto/PetTypeAllOfDto.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/dto/PetTypeDto.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/dto/PetTypeFieldsDto.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/dto/RestErrorDto.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/dto/RoleDto.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/dto/SpecialtyDto.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/dto/UserDto.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/dto/ValidationMessageDto.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/dto/VetAllOfDto.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/dto/VetDto.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/dto/VetFieldsDto.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/dto/VisitAllOfDto.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/dto/VisitDto.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/dto/VisitFieldsDto.java
+[WARNING] allOf with multiple schemas defined. Using only the first one: PetTypeFields
+[WARNING] allOf with multiple schemas defined. Using only the first one: PetTypeFields
+[WARNING] allOf with multiple schemas defined. Using only the first one: PetFields
+[WARNING] allOf with multiple schemas defined. Using only the first one: PetFields
+[WARNING] allOf with multiple schemas defined. Using only the first one: VisitFields
+[WARNING] allOf with multiple schemas defined. Using only the first one: VisitFields
+[WARNING] allOf with multiple schemas defined. Using only the first one: VetFields
+[WARNING] allOf with multiple schemas defined. Using only the first one: VetFields
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/api/OopsApi.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/api/OwnersApi.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/api/PetsApi.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/api/PettypesApi.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/api/SpecialtiesApi.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/api/UsersApi.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/api/VetsApi.java
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/api/VisitsApi.java
+[INFO] writing file /workspace/target/generated-sources/openapi/pom.xml
+[INFO] writing file /workspace/target/generated-sources/openapi/README.md
+[INFO] writing file /workspace/target/generated-sources/openapi/src/main/java/org/springframework/samples/petclinic/rest/api/ApiUtil.java
+[INFO] Skipped /workspace/target/generated-sources/openapi/.openapi-generator-ignore (Skipped by supportingFiles options supplied by user.)
+[INFO] writing file /workspace/target/generated-sources/openapi/.openapi-generator/VERSION
+[INFO] writing file /workspace/target/generated-sources/openapi/.openapi-generator/FILES
+################################################################################
+# Thanks for using OpenAPI Generator.                                          #
+# Please consider donation to help us maintain this project 🙏                 #
+# https://opencollective.com/openapi_generator/donate                          #
+################################################################################
+[INFO] 
+[INFO] --- build-helper-maven-plugin:3.2.0:add-source (add-source) @ spring-petclinic-rest ---
+[INFO] Source directory: /workspace/target/generated-sources/openapi/src/main/java added.
+[INFO] 
+[INFO] --- spring-boot-maven-plugin:3.2.1:build-info (default) @ spring-petclinic-rest ---
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:resources (default-resources) @ spring-petclinic-rest ---
+[INFO] Copying 4 resources from src/main/resources to target/classes
+[INFO] Copying 16 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.8.1:compile (default-compile) @ spring-petclinic-rest ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 113 source files to /workspace/target/classes
+[INFO] /workspace/src/main/java/org/springframework/samples/petclinic/security/BasicAuthenticationConfig.java: /workspace/src/main/java/org/springframework/samples/petclinic/security/BasicAuthenticationConfig.java uses or overrides a deprecated API.
+[INFO] /workspace/src/main/java/org/springframework/samples/petclinic/security/BasicAuthenticationConfig.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- maven-resources-plugin:3.3.1:testResources (default-testResources) @ spring-petclinic-rest ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- maven-compiler-plugin:3.8.1:testCompile (default-testCompile) @ spring-petclinic-rest ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 18 source files to /workspace/target/test-classes
+[INFO] 
+[INFO] --- maven-surefire-plugin:3.1.2:test (default-test) @ spring-petclinic-rest ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running org.springframework.samples.petclinic.service.clinicService.ClinicServiceJpaTests
+INFO  AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [org.springframework.samples.petclinic.service.clinicService.ClinicServiceJpaTests]: ClinicServiceJpaTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+INFO  SpringBootTestContextBootstrapper - Found @SpringBootConfiguration org.springframework.samples.petclinic.PetClinicApplication for test class org.springframework.samples.petclinic.service.clinicService.ClinicServiceJpaTests
+INFO  RestartApplicationListener - Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.1)
+
+INFO  Version - HV000001: Hibernate Validator 8.0.1.Final
+INFO  ClinicServiceJpaTests - Starting ClinicServiceJpaTests using Java 17.0.21.1 with PID 54102 (started by root in /workspace)
+DEBUG ClinicServiceJpaTests - Running with Spring Boot v3.2.1, Spring v6.1.2
+INFO  ClinicServiceJpaTests - The following 2 profiles are active: "jpa", "hsqldb"
+INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 45 ms. Found 0 JPA repository interfaces.
+INFO  HikariDataSource - HikariPool-1 - Starting...
+INFO  PoolBase - HikariPool-1 - Driver does not support get/set network timeout for connections. (feature not supported)
+INFO  HikariPool - HikariPool-1 - Added connection org.hsqldb.jdbc.JDBCConnection@3bb75054
+INFO  HikariDataSource - HikariPool-1 - Start completed.
+INFO  LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+INFO  Version - HHH000412: Hibernate ORM core version 6.4.1.Final
+INFO  RegionFactoryInitiator - HHH000026: Second-level cache disabled
+INFO  SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+WARN  deprecation - HHH90000025: HSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+INFO  JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+INFO  LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+INFO  DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@3a2b797, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@5d6eb90d, org.springframework.security.web.context.SecurityContextHolderFilter@57b30c41, org.springframework.security.web.header.HeaderWriterFilter@7b71a3ab, org.springframework.web.filter.CorsFilter@1ffb6ee8, org.springframework.security.web.authentication.logout.LogoutFilter@4e0fc63f, org.springframework.security.web.authentication.www.BasicAuthenticationFilter@1d48359a, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@517b8342, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@20d9ea6, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@3f8d1391, org.springframework.security.web.access.ExceptionTranslationFilter@55dea9a4, org.springframework.security.web.access.intercept.AuthorizationFilter@17e96bfa]
+INFO  EndpointLinksResolver - Exposing 1 endpoint(s) beneath base path '/actuator'
+WARN  UserDetailsServiceAutoConfiguration - 
+
+Using generated security password: 3bb1c3b2-e467-4406-900a-18a57374600e
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+INFO  ClinicServiceJpaTests - Started ClinicServiceJpaTests in 14.122 seconds (process running for 17.486)
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 35, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.39 s -- in org.springframework.samples.petclinic.service.clinicService.ClinicServiceJpaTests
+[INFO] Running org.springframework.samples.petclinic.service.clinicService.ClinicServiceSpringDataJpaTests
+INFO  AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [org.springframework.samples.petclinic.service.clinicService.ClinicServiceSpringDataJpaTests]: ClinicServiceSpringDataJpaTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+INFO  SpringBootTestContextBootstrapper - Found @SpringBootConfiguration org.springframework.samples.petclinic.PetClinicApplication for test class org.springframework.samples.petclinic.service.clinicService.ClinicServiceSpringDataJpaTests
+INFO  RestartApplicationListener - Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.1)
+
+INFO  ClinicServiceSpringDataJpaTests - Starting ClinicServiceSpringDataJpaTests using Java 17.0.21.1 with PID 54102 (started by root in /workspace)
+DEBUG ClinicServiceSpringDataJpaTests - Running with Spring Boot v3.2.1, Spring v6.1.2
+INFO  ClinicServiceSpringDataJpaTests - The following 2 profiles are active: "spring-data-jpa", "hsqldb"
+INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 71 ms. Found 7 JPA repository interfaces.
+INFO  HikariDataSource - HikariPool-2 - Starting...
+INFO  PoolBase - HikariPool-2 - Driver does not support get/set network timeout for connections. (feature not supported)
+INFO  HikariPool - HikariPool-2 - Added connection org.hsqldb.jdbc.JDBCConnection@132ae660
+INFO  HikariDataSource - HikariPool-2 - Start completed.
+INFO  LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+INFO  RegionFactoryInitiator - HHH000026: Second-level cache disabled
+INFO  SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+WARN  deprecation - HHH90000025: HSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+INFO  JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+INFO  LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+INFO  QueryEnhancerFactory - Hibernate is in classpath; If applicable, HQL parser will be used.
+INFO  DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@77110254, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@2f901fb8, org.springframework.security.web.context.SecurityContextHolderFilter@eb97902, org.springframework.security.web.header.HeaderWriterFilter@6bde3c49, org.springframework.web.filter.CorsFilter@34bb4e23, org.springframework.security.web.authentication.logout.LogoutFilter@2c8bc61, org.springframework.security.web.authentication.www.BasicAuthenticationFilter@429bd63b, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@2ec80df8, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@5e68fd6f, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@2157f49, org.springframework.security.web.access.ExceptionTranslationFilter@22bbd691, org.springframework.security.web.access.intercept.AuthorizationFilter@46ccc2b8]
+INFO  EndpointLinksResolver - Exposing 1 endpoint(s) beneath base path '/actuator'
+WARN  UserDetailsServiceAutoConfiguration - 
+
+Using generated security password: a8584060-d9c4-48b5-95a3-6252499c2d8f
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+INFO  ClinicServiceSpringDataJpaTests - Started ClinicServiceSpringDataJpaTests in 3.343 seconds (process running for 23.362)
+[INFO] Tests run: 35, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.999 s -- in org.springframework.samples.petclinic.service.clinicService.ClinicServiceSpringDataJpaTests
+[INFO] Running org.springframework.samples.petclinic.service.clinicService.ClinicServiceJdbcTests
+INFO  AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [org.springframework.samples.petclinic.service.clinicService.ClinicServiceJdbcTests]: ClinicServiceJdbcTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+INFO  SpringBootTestContextBootstrapper - Found @SpringBootConfiguration org.springframework.samples.petclinic.PetClinicApplication for test class org.springframework.samples.petclinic.service.clinicService.ClinicServiceJdbcTests
+INFO  RestartApplicationListener - Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.1)
+
+INFO  ClinicServiceJdbcTests - Starting ClinicServiceJdbcTests using Java 17.0.21.1 with PID 54102 (started by root in /workspace)
+DEBUG ClinicServiceJdbcTests - Running with Spring Boot v3.2.1, Spring v6.1.2
+INFO  ClinicServiceJdbcTests - The following 2 profiles are active: "jdbc", "hsqldb"
+INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 9 ms. Found 0 JPA repository interfaces.
+INFO  HikariDataSource - HikariPool-3 - Starting...
+INFO  PoolBase - HikariPool-3 - Driver does not support get/set network timeout for connections. (feature not supported)
+INFO  HikariPool - HikariPool-3 - Added connection org.hsqldb.jdbc.JDBCConnection@636fb80a
+INFO  HikariDataSource - HikariPool-3 - Start completed.
+INFO  LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+INFO  RegionFactoryInitiator - HHH000026: Second-level cache disabled
+INFO  SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+WARN  deprecation - HHH90000025: HSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+INFO  JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+INFO  LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+INFO  DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@4dbf8493, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@4a2fd0c4, org.springframework.security.web.context.SecurityContextHolderFilter@47843c72, org.springframework.security.web.header.HeaderWriterFilter@6063a9ef, org.springframework.web.filter.CorsFilter@5111ce03, org.springframework.security.web.authentication.logout.LogoutFilter@79c0b9d0, org.springframework.security.web.authentication.www.BasicAuthenticationFilter@2c27bba2, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@695ad870, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@2311d436, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@19994c6, org.springframework.security.web.access.ExceptionTranslationFilter@4390c81b, org.springframework.security.web.access.intercept.AuthorizationFilter@27569209]
+INFO  EndpointLinksResolver - Exposing 1 endpoint(s) beneath base path '/actuator'
+WARN  UserDetailsServiceAutoConfiguration - 
+
+Using generated security password: df09f7b3-b08c-46a6-9097-22e1e4fb2669
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+INFO  ClinicServiceJdbcTests - Started ClinicServiceJdbcTests in 2.294 seconds (process running for 26.314)
+[INFO] Tests run: 35, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.742 s -- in org.springframework.samples.petclinic.service.clinicService.ClinicServiceJdbcTests
+[INFO] Running org.springframework.samples.petclinic.service.userService.UserServiceJdbcTests
+INFO  AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [org.springframework.samples.petclinic.service.userService.UserServiceJdbcTests]: UserServiceJdbcTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+INFO  SpringBootTestContextBootstrapper - Found @SpringBootConfiguration org.springframework.samples.petclinic.PetClinicApplication for test class org.springframework.samples.petclinic.service.userService.UserServiceJdbcTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.056 s -- in org.springframework.samples.petclinic.service.userService.UserServiceJdbcTests
+[INFO] Running org.springframework.samples.petclinic.service.userService.UserServiceJpaTests
+INFO  AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [org.springframework.samples.petclinic.service.userService.UserServiceJpaTests]: UserServiceJpaTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+INFO  SpringBootTestContextBootstrapper - Found @SpringBootConfiguration org.springframework.samples.petclinic.PetClinicApplication for test class org.springframework.samples.petclinic.service.userService.UserServiceJpaTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in org.springframework.samples.petclinic.service.userService.UserServiceJpaTests
+[INFO] Running org.springframework.samples.petclinic.service.userService.UserServiceSpringDataJpaTests
+INFO  AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [org.springframework.samples.petclinic.service.userService.UserServiceSpringDataJpaTests]: UserServiceSpringDataJpaTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+INFO  SpringBootTestContextBootstrapper - Found @SpringBootConfiguration org.springframework.samples.petclinic.PetClinicApplication for test class org.springframework.samples.petclinic.service.userService.UserServiceSpringDataJpaTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.016 s -- in org.springframework.samples.petclinic.service.userService.UserServiceSpringDataJpaTests
+[INFO] Running org.springframework.samples.petclinic.model.ValidatorTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.056 s -- in org.springframework.samples.petclinic.model.ValidatorTests
+[INFO] Running org.springframework.samples.petclinic.SpringConfigTests
+INFO  RestartApplicationListener - Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.1)
+
+INFO  SpringConfigTests - Starting SpringConfigTests using Java 17.0.21.1 with PID 54102 (started by root in /workspace)
+DEBUG SpringConfigTests - Running with Spring Boot v3.2.1, Spring v6.1.2
+INFO  SpringConfigTests - The following 2 profiles are active: "hsqldb", "spring-data-jpa"
+INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 25 ms. Found 7 JPA repository interfaces.
+INFO  HikariDataSource - HikariPool-4 - Starting...
+INFO  PoolBase - HikariPool-4 - Driver does not support get/set network timeout for connections. (feature not supported)
+INFO  HikariPool - HikariPool-4 - Added connection org.hsqldb.jdbc.JDBCConnection@610fa138
+INFO  HikariDataSource - HikariPool-4 - Start completed.
+INFO  LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+INFO  RegionFactoryInitiator - HHH000026: Second-level cache disabled
+INFO  SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+WARN  deprecation - HHH90000025: HSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+INFO  JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+INFO  LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+INFO  DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@2865d384, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@5bea5320, org.springframework.security.web.context.SecurityContextHolderFilter@53999608, org.springframework.security.web.header.HeaderWriterFilter@6ca21b6d, org.springframework.web.filter.CorsFilter@544c8488, org.springframework.security.web.authentication.logout.LogoutFilter@4cdf834f, org.springframework.security.web.authentication.www.BasicAuthenticationFilter@2cd984bb, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@2e19bd09, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@6c0041be, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@5edcfc3e, org.springframework.security.web.access.ExceptionTranslationFilter@1d44c05d, org.springframework.security.web.access.intercept.AuthorizationFilter@1e224cb6]
+INFO  EndpointLinksResolver - Exposing 1 endpoint(s) beneath base path '/actuator'
+WARN  UserDetailsServiceAutoConfiguration - 
+
+Using generated security password: d2081faa-8440-4e0c-b987-57e34c4991d2
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+INFO  SpringConfigTests - Started SpringConfigTests in 1.913 seconds (process running for 28.833)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.923 s -- in org.springframework.samples.petclinic.SpringConfigTests
+[INFO] Running org.springframework.samples.petclinic.rest.controller.VetRestControllerTests
+INFO  SpringBootTestContextBootstrapper - Found @SpringBootConfiguration org.springframework.samples.petclinic.PetClinicApplication for test class org.springframework.samples.petclinic.rest.controller.VetRestControllerTests
+INFO  RestartApplicationListener - Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.1)
+
+INFO  VetRestControllerTests - Starting VetRestControllerTests using Java 17.0.21.1 with PID 54102 (started by root in /workspace)
+DEBUG VetRestControllerTests - Running with Spring Boot v3.2.1, Spring v6.1.2
+INFO  VetRestControllerTests - The following 2 profiles are active: "hsqldb", "spring-data-jpa"
+INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 25 ms. Found 7 JPA repository interfaces.
+INFO  HikariDataSource - HikariPool-5 - Starting...
+INFO  PoolBase - HikariPool-5 - Driver does not support get/set network timeout for connections. (feature not supported)
+INFO  HikariPool - HikariPool-5 - Added connection org.hsqldb.jdbc.JDBCConnection@4c0c15e3
+INFO  HikariDataSource - HikariPool-5 - Start completed.
+INFO  LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+INFO  RegionFactoryInitiator - HHH000026: Second-level cache disabled
+INFO  SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+WARN  deprecation - HHH90000025: HSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+INFO  JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+INFO  LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+INFO  DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@5ba4663e, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@6eb47ed1, org.springframework.security.web.context.SecurityContextHolderFilter@25a03b5b, org.springframework.security.web.header.HeaderWriterFilter@375420fd, org.springframework.web.filter.CorsFilter@3d35bbd5, org.springframework.security.web.authentication.logout.LogoutFilter@7c1d8aa7, org.springframework.security.web.authentication.www.BasicAuthenticationFilter@446a5a8c, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@6692fb16, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@2046636f, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@3cbe1209, org.springframework.security.web.access.ExceptionTranslationFilter@4c317ef, org.springframework.security.web.access.intercept.AuthorizationFilter@1561bccf]
+INFO  EndpointLinksResolver - Exposing 1 endpoint(s) beneath base path '/actuator'
+WARN  UserDetailsServiceAutoConfiguration - 
+
+Using generated security password: ade5aa48-b802-44b9-aa65-0096840f7d35
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+INFO  VetRestControllerTests - Started VetRestControllerTests in 5.948 seconds (process running for 34.813)
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 1 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.689 s -- in org.springframework.samples.petclinic.rest.controller.VetRestControllerTests
+[INFO] Running org.springframework.samples.petclinic.rest.controller.SpecialtyRestControllerTests
+INFO  SpringBootTestContextBootstrapper - Found @SpringBootConfiguration org.springframework.samples.petclinic.PetClinicApplication for test class org.springframework.samples.petclinic.rest.controller.SpecialtyRestControllerTests
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 1 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 1 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 1 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.345 s -- in org.springframework.samples.petclinic.rest.controller.SpecialtyRestControllerTests
+[INFO] Running org.springframework.samples.petclinic.rest.controller.UserRestControllerTests
+INFO  SpringBootTestContextBootstrapper - Found @SpringBootConfiguration org.springframework.samples.petclinic.PetClinicApplication for test class org.springframework.samples.petclinic.rest.controller.UserRestControllerTests
+INFO  RestartApplicationListener - Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.1)
+
+INFO  UserRestControllerTests - Starting UserRestControllerTests using Java 17.0.21.1 with PID 54102 (started by root in /workspace)
+DEBUG UserRestControllerTests - Running with Spring Boot v3.2.1, Spring v6.1.2
+INFO  UserRestControllerTests - The following 2 profiles are active: "hsqldb", "spring-data-jpa"
+INFO  RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+INFO  RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 70 ms. Found 7 JPA repository interfaces.
+INFO  HikariDataSource - HikariPool-6 - Starting...
+INFO  PoolBase - HikariPool-6 - Driver does not support get/set network timeout for connections. (feature not supported)
+INFO  HikariPool - HikariPool-6 - Added connection org.hsqldb.jdbc.JDBCConnection@13d8c0be
+INFO  HikariDataSource - HikariPool-6 - Start completed.
+INFO  LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+INFO  RegionFactoryInitiator - HHH000026: Second-level cache disabled
+INFO  SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+WARN  deprecation - HHH90000025: HSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+INFO  JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+INFO  LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+INFO  DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@493ac421, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@2167a06f, org.springframework.security.web.context.SecurityContextHolderFilter@41fd6759, org.springframework.security.web.header.HeaderWriterFilter@2b36f428, org.springframework.web.filter.CorsFilter@2c71bd69, org.springframework.security.web.authentication.logout.LogoutFilter@4e11b562, org.springframework.security.web.authentication.www.BasicAuthenticationFilter@137eca3f, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@50a1f378, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@3515f0eb, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@14afaa57, org.springframework.security.web.access.ExceptionTranslationFilter@531e02c3, org.springframework.security.web.access.intercept.AuthorizationFilter@57a12da5]
+INFO  EndpointLinksResolver - Exposing 1 endpoint(s) beneath base path '/actuator'
+WARN  UserDetailsServiceAutoConfiguration - 
+
+Using generated security password: 1ba4b7f7-d93b-4099-94c2-f6a74f854137
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+INFO  UserRestControllerTests - Started UserRestControllerTests in 4.946 seconds (process running for 41.856)
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.165 s -- in org.springframework.samples.petclinic.rest.controller.UserRestControllerTests
+[INFO] Running org.springframework.samples.petclinic.rest.controller.PetRestControllerTests
+INFO  SpringBootTestContextBootstrapper - Found @SpringBootConfiguration org.springframework.samples.petclinic.PetClinicApplication for test class org.springframework.samples.petclinic.rest.controller.PetRestControllerTests
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+[Rosy, Jewel]
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 1 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 2 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 1 ms
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.495 s -- in org.springframework.samples.petclinic.rest.controller.PetRestControllerTests
+[INFO] Running org.springframework.samples.petclinic.rest.controller.VisitRestControllerTests
+INFO  SpringBootTestContextBootstrapper - Found @SpringBootConfiguration org.springframework.samples.petclinic.PetClinicApplication for test class org.springframework.samples.petclinic.rest.controller.VisitRestControllerTests
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 1 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+newVisitAsJSON {"date":"2026-12-11","description":"rabies shot","id":999,"petId":8}
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.407 s -- in org.springframework.samples.petclinic.rest.controller.VisitRestControllerTests
+[INFO] Running org.springframework.samples.petclinic.rest.controller.OwnerRestControllerTests
+INFO  SpringBootTestContextBootstrapper - Found @SpringBootConfiguration org.springframework.samples.petclinic.PetClinicApplication for test class org.springframework.samples.petclinic.rest.controller.OwnerRestControllerTests
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 1 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 1 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+--> newPetAsJSON={"name":"Rosy","birthDate":"2026-12-11","type":{"name":"dog","id":2},"id":999,"ownerId":null,"visits":[]}
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/owners/1/pets/
+       Parameters = {}
+          Headers = [Content-Type:"application/json", Accept:"application/json", Content-Length:"104"]
+             Body = <no character encoding set>
+    Session Attrs = {}
+
+Handler:
+             Type = org.springframework.samples.petclinic.rest.controller.OwnerRestController
+           Method = org.springframework.samples.petclinic.rest.controller.OwnerRestController#addPetToOwner(Integer, PetFieldsDto)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = org.springframework.web.bind.MethodArgumentNotValidException
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 400
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", errors:"[{"objectName":"petFieldsDto","fieldName":"name","fieldValue":"null","errorMessage":"must not be null"}]"]
+     Content type = null
+             Body = 
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 1 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+newVisitAsJSON {"id":999,"date":"2026-12-11","description":"rabies shot","pet":null}
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.424 s -- in org.springframework.samples.petclinic.rest.controller.OwnerRestControllerTests
+[INFO] Running org.springframework.samples.petclinic.rest.controller.PetTypeRestControllerTests
+INFO  SpringBootTestContextBootstrapper - Found @SpringBootConfiguration org.springframework.samples.petclinic.PetClinicApplication for test class org.springframework.samples.petclinic.rest.controller.PetTypeRestControllerTests
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 1 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+INFO  MockServletContext - Initializing Spring TestDispatcherServlet ''
+INFO  TestDispatcherServlet - Initializing Servlet ''
+INFO  TestDispatcherServlet - Completed initialization in 0 ms
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.295 s -- in org.springframework.samples.petclinic.rest.controller.PetTypeRestControllerTests
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 185, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:04 min
+[INFO] Finished at: 2026-12-11T05:27:30Z
+[INFO] ------------------------------------------------------------------------

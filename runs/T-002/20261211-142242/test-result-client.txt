@@ -1,0 +1,67 @@
+
+> spring-petclinic-reactjs@0.0.1 test
+> jest --watchAll=false
+
+PASS tests/components/form/__tests__/Input.test.tsx
+  ● Console
+
+    console.warn
+      Warning: ReactTestUtils has been moved to react-dom/test-utils. Update references to remove this warning.
+
+      1 | require('jest');
+      2 | import * as React from 'react';
+    > 3 | import { shallow } from 'enzyme';
+        | ^
+      4 |
+      5 | import { NotEmpty } from '../../../../src/components/form/Constraints';
+      6 | import FieldFeedbackPanel from '../../../../src/components/form/FieldFeedbackPanel';
+
+      at printWarning (node_modules/react-addons-test-utils/index.js:31:15)
+      at lowPriorityWarning (node_modules/react-addons-test-utils/index.js:59:20)
+      at Object.<anonymous> (node_modules/react-addons-test-utils/index.js:67:1)
+      at Object.<anonymous> (node_modules/enzyme/build/react-compat.js:137:19)
+      at Object.<anonymous> (node_modules/enzyme/build/Utils.js:65:20)
+      at Object.<anonymous> (node_modules/enzyme/build/MountedTraversal.js:36:14)
+      at Object.<anonymous> (node_modules/enzyme/build/ReactWrapper.js:35:25)
+      at Object.<anonymous> (node_modules/enzyme/build/index.js:6:21)
+      at Object.require (tests/components/form/__tests__/Input.test.tsx:3:1)
+
+    console.error
+      Warning: Shallow renderer has been moved to react-test-renderer/shallow. Update references to remove this warning.
+
+      31 |     };
+      32 |
+    > 33 |     const input = shallow(<Input object={object}
+         |                          ^
+      34 |       label='My Field'
+      35 |       name='myField'
+      36 |       error={error}
+
+      at printWarning (node_modules/fbjs/lib/warning.js:33:15)
+      at warning (node_modules/fbjs/lib/warning.js:57:20)
+      at createRendererWithWarning (node_modules/react-dom/lib/ReactTestUtils.js:40:43)
+      at createRendererCompatible (node_modules/enzyme/build/react-compat.js:157:22)
+      at new ShallowWrapper (node_modules/enzyme/build/ShallowWrapper.js:125:62)
+      at shallow (node_modules/enzyme/build/shallow.js:19:10)
+      at Object.<anonymous> (tests/components/form/__tests__/Input.test.tsx:33:26)
+
+PASS tests/__tests__/util.test.tsx
+  ● Console
+
+    console.log
+      Submitting to POST http://localhost:9966/petclinic/some-enzyme
+
+      at log (src/util/index.tsx:55:11)
+
+    console.log
+      Submitting to PUT http://localhost:9966/petclinic/somewhere
+
+      at log (src/util/index.tsx:55:11)
+
+PASS tests/components/form/__tests__/Constraints.test.tsx
+
+Test Suites: 3 passed, 3 total
+Tests:       15 passed, 15 total
+Snapshots:   0 total
+Time:        1.217 s
+Ran all test suites.

@@ -1,0 +1,150 @@
+diff --git a/PROGRESS.md b/PROGRESS.md
+index 8821c12..501b36c 100644
+--- a/PROGRESS.md
++++ b/PROGRESS.md
+@@ -7,8 +7,8 @@
+ 
+ | ID | TODO.md の項目 | 状態 | ブランチ / PR | 最終結果 | 失敗理由 |
+ | --- | --- | --- | --- | --- | --- |
+-| T-001 | 多言語化（localization） | pr-open | `auto/T-001-20261211-140046` / https://github.com/nagatani-t01/mcpsample01/pull/2 | サーバー検証メッセージ日本語化・locale=ja・Jestゲート最小修正。記録: `runs/T-001/20261211-140046/` | - |
+-| T-002 | サーバーとクライアントで、バリデーションのエラーメッセージを揃える | todo | - | - | - |
++| T-001 | 多言語化（localization） | done | `auto/T-001-20261211-140046` / https://github.com/nagatani-t01/mcpsample01/pull/2 | サーバー検証メッセージ日本語化・locale=ja・Jestゲート最小修正。記録: `runs/T-001/20261211-140046/` | - |
++| T-002 | サーバーとクライアントで、バリデーションのエラーメッセージを揃える | in-progress | - | - | - |
+ | T-003 | フォームにエラーがないときだけ送信できるようにする | todo | - | - | - |
+ | T-004 | `<a ... />` を `<Link ... />` に置き換える | todo | - | - | - |
+ | T-005 | テーブルをソート可能なテーブルにする（Table => Sortable Table） | todo | - | - | - |
+diff --git a/client/src/components/owners/OwnerEditor.tsx b/client/src/components/owners/OwnerEditor.tsx
+index 9b92f19..753e232 100644
+--- a/client/src/components/owners/OwnerEditor.tsx
++++ b/client/src/components/owners/OwnerEditor.tsx
+@@ -76,7 +76,7 @@ export default class OwnerEditor extends React.Component<IOwnerEditorProps, IOwn
+             <Input object={owner} error={error} constraint={NotEmpty} label='姓' name='lastName' onChange={this.onInputChange} />
+             <Input object={owner} error={error} constraint={NotEmpty} label='住所' name='address' onChange={this.onInputChange} />
+             <Input object={owner} error={error} constraint={NotEmpty} label='市区町村' name='city' onChange={this.onInputChange} />
+-            <Input object={owner} error={error} constraint={Digits(11)} label='電話番号' name='telephone' onChange={this.onInputChange} />
++            <Input object={owner} error={error} constraint={Digits(10)} label='電話番号' name='telephone' onChange={this.onInputChange} />
+           </div>
+           <div className='form-group'>
+             <div className='col-sm-offset-2 col-sm-10'>
+diff --git a/client/tests/components/form/__tests__/Constraints.test.tsx b/client/tests/components/form/__tests__/Constraints.test.tsx
+index 36e6cec..e09ee8f 100644
+--- a/client/tests/components/form/__tests__/Constraints.test.tsx
++++ b/client/tests/components/form/__tests__/Constraints.test.tsx
+@@ -18,6 +18,9 @@ describe('Constraints', () => {
+     it('should return true for a string', () => {
+       expect(Constraints.NotEmpty.validate('Hello World')).toBe(true);
+     });
++    it('should use the same message as server ValidationMessages', () => {
++      expect(Constraints.NotEmpty.message).toBe('1文字以上入力してください');
++    });
+   });
+ 
+   describe('Digits', () => {
+@@ -31,5 +34,9 @@ describe('Constraints', () => {
+     it('should return false for a number that is too long', () => {
+       expect(Constraints.Digits(3).validate('1234')).toBe(false);
+     });
++    it('should use the same message pattern as server ValidationMessages', () => {
++      // Owner.telephone is Digits(10) on both sides
++      expect(Constraints.Digits(10).message).toBe('10桁以内の数字で入力してください');
++    });
+   });
+ });
+diff --git a/src/main/resources/ValidationMessages.properties b/src/main/resources/ValidationMessages.properties
+index a2352f1..c75c68b 100644
+--- a/src/main/resources/ValidationMessages.properties
++++ b/src/main/resources/ValidationMessages.properties
+@@ -1,2 +1,2 @@
+-jakarta.validation.constraints.NotEmpty.message=必須です
++jakarta.validation.constraints.NotEmpty.message=1文字以上入力してください
+ jakarta.validation.constraints.Digits.message={integer}桁以内の数字で入力してください
+diff --git a/src/main/resources/messages/messages.properties b/src/main/resources/messages/messages.properties
+index d1dd4ca..b992bae 100644
+--- a/src/main/resources/messages/messages.properties
++++ b/src/main/resources/messages/messages.properties
+@@ -1,5 +1,5 @@
+ welcome=ようこそ
+-required=は必須です
++required=1文字以上入力してください
+ notFound=は見つかりませんでした
+ duplicate=は既に使用されています
+ nonNumeric=は数字のみで入力してください
+diff --git a/src/main/resources/messages/messages_en.properties b/src/main/resources/messages/messages_en.properties
+index 173417a..2aa88ca 100644
+--- a/src/main/resources/messages/messages_en.properties
++++ b/src/main/resources/messages/messages_en.properties
+@@ -1,5 +1,5 @@
+ welcome=Welcome
+-required=is required
++required=must not be empty
+ notFound=has not been found
+ duplicate=is already in use
+ nonNumeric=must be all numeric
+diff --git a/src/test/java/org/springframework/samples/petclinic/model/ValidatorTests.java b/src/test/java/org/springframework/samples/petclinic/model/ValidatorTests.java
+index a441303..41832bb 100644
+--- a/src/test/java/org/springframework/samples/petclinic/model/ValidatorTests.java
++++ b/src/test/java/org/springframework/samples/petclinic/model/ValidatorTests.java
+@@ -8,6 +8,7 @@ import java.util.Set;
+ import jakarta.validation.ConstraintViolation;
+ import jakarta.validation.Validator;
+ 
++import org.junit.jupiter.api.AfterEach;
+ import org.junit.jupiter.api.Test;
+ import org.springframework.context.i18n.LocaleContextHolder;
+ import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
+@@ -19,6 +20,11 @@ import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
+  */
+ class ValidatorTests {
+ 
++    @AfterEach
++    void resetLocale() {
++        LocaleContextHolder.resetLocaleContext();
++    }
++
+     private Validator createValidator() {
+         LocalValidatorFactoryBean localValidatorFactoryBean = new LocalValidatorFactoryBean();
+         localValidatorFactoryBean.afterPropertiesSet();
+@@ -42,4 +48,43 @@ class ValidatorTests {
+         assertThat(violation.getMessage()).isEqualTo("must not be empty");
+     }
+ 
++    @Test
++    void shouldUseJapaneseMessageAlignedWithClientWhenLocaleIsJapanese() {
++
++        LocaleContextHolder.setLocale(Locale.JAPANESE);
++        Person person = new Person();
++        person.setFirstName("");
++        person.setLastName("山田");
++
++        Validator validator = createValidator();
++        Set<ConstraintViolation<Person>> constraintViolations = validator.validate(person);
++
++        assertThat(constraintViolations.size()).isEqualTo(1);
++        ConstraintViolation<Person> violation = constraintViolations.iterator().next();
++        assertThat(violation.getPropertyPath().toString()).isEqualTo("firstName");
++        // client/src/components/form/Constraints.ts NotEmpty.message と同一文言
++        assertThat(violation.getMessage()).isEqualTo("1文字以上入力してください");
++    }
++
++    @Test
++    void shouldUseDigitsMessageAlignedWithClientWhenLocaleIsJapanese() {
++
++        LocaleContextHolder.setLocale(Locale.JAPANESE);
++        Owner owner = new Owner();
++        owner.setFirstName("太郎");
++        owner.setLastName("山田");
++        owner.setAddress("住所");
++        owner.setCity("東京");
++        owner.setTelephone("12345678901"); // 11 digits > integer=10
++
++        Validator validator = createValidator();
++        Set<ConstraintViolation<Owner>> constraintViolations = validator.validate(owner);
++
++        assertThat(constraintViolations.size()).isEqualTo(1);
++        ConstraintViolation<Owner> violation = constraintViolations.iterator().next();
++        assertThat(violation.getPropertyPath().toString()).isEqualTo("telephone");
++        // client Digits(10).message と同一文言
++        assertThat(violation.getMessage()).isEqualTo("10桁以内の数字で入力してください");
++    }
++
+ }

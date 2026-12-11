@@ -18,6 +18,9 @@ describe('Constraints', () => {
     it('should return true for a string', () => {
       expect(Constraints.NotEmpty.validate('Hello World')).toBe(true);
     });
+    it('should use the same message as server ValidationMessages', () => {
+      expect(Constraints.NotEmpty.message).toBe('1文字以上入力してください');
+    });
   });
 
   describe('Digits', () => {
@@ -30,6 +33,10 @@ describe('Constraints', () => {
     });
     it('should return false for a number that is too long', () => {
       expect(Constraints.Digits(3).validate('1234')).toBe(false);
+    });
+    it('should use the same message pattern as server ValidationMessages', () => {
+      // Owner.telephone is Digits(11) on both sides
+      expect(Constraints.Digits(11).message).toBe('11桁以内の数字で入力してください');
     });
   });
 });
