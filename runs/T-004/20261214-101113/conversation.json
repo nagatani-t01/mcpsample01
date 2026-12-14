@@ -1,0 +1,11 @@
+{
+  "title": "T-004 実行ログ（1つのセッションで両役割を演じた記録）",
+  "messages": [
+    {"speaker": "実装エージェント", "time": "10:11", "text": "T-001〜T-003 は done のため T-004（<a> を <Link> に置き換え）に着手します。対象を洗い出します。"},
+    {"speaker": "レビューエージェント", "time": "10:12", "text": "内部リンクだけを対象にしてください。外部 URL や単なるアンカー用途があれば除外し、テストで Link 利用を固定してください。"},
+    {"speaker": "実装エージェント", "time": "10:13", "text": "対象は Menu.tsx（ナビとブランド）と OwnersTable.tsx の2ファイルでした。どちらも Link に置き換え、OwnersTable の Jest を追加しました。client/src に <a href> は残っていません。"},
+    {"speaker": "レビューエージェント", "time": "10:14", "text": "ゲート結果を出してください。"},
+    {"speaker": "実装エージェント", "time": "10:15", "text": "backend 185/0、mcp 21/0、client Jest 成功、webpack 成功です。"},
+    {"speaker": "レビューエージェント", "time": "10:16", "text": "範囲は T-004 内。PR 可否: 可。日本語で PR を作成してください。done は人が付けます。"}
+  ]
+}
