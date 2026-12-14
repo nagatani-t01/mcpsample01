@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.data.domain.Sort;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.namedparam.BeanPropertySqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -29,6 +30,7 @@ import org.springframework.samples.petclinic.model.Pet;
 import org.springframework.samples.petclinic.model.PetType;
 import org.springframework.samples.petclinic.model.Visit;
 import org.springframework.samples.petclinic.repository.OwnerRepository;
+import org.springframework.samples.petclinic.repository.OwnerSort;
 import org.springframework.samples.petclinic.util.EntityUtils;
 import org.springframework.stereotype.Repository;
 
@@ -78,10 +80,16 @@ public class JdbcOwnerRepositoryImpl implements OwnerRepository {
      */
     @Override
     public Collection<Owner> findByLastName(String lastName) throws DataAccessException {
+        return findByLastName(lastName, Sort.unsorted());
+    }
+
+    @Override
+    public Collection<Owner> findByLastName(String lastName, Sort sort) throws DataAccessException {
         Map<String, Object> params = new HashMap<>();
         params.put("lastName", lastName + "%");
         List<Owner> owners = this.namedParameterJdbcTemplate.query(
-            "SELECT id, first_name, last_name, address, city, telephone FROM owners WHERE last_name like :lastName",
+            "SELECT id, first_name, last_name, address, city, telephone FROM owners WHERE last_name like :lastName"
+                + orderBySql(sort),
             params,
             BeanPropertyRowMapper.newInstance(Owner.class)
         );
@@ -160,8 +168,13 @@ public class JdbcOwnerRepositoryImpl implements OwnerRepository {
 
 	@Override
 	public Collection<Owner> findAll() throws DataAccessException {
+		return findAll(Sort.unsorted());
+	}
+
+	@Override
+	public Collection<Owner> findAll(Sort sort) throws DataAccessException {
 		List<Owner> owners = this.namedParameterJdbcTemplate.query(
-	            "SELECT id, first_name, last_name, address, city, telephone FROM owners",
+	            "SELECT id, first_name, last_name, address, city, telephone FROM owners" + orderBySql(sort),
 	            new HashMap<String, Object>(),
 	            BeanPropertyRowMapper.newInstance(Owner.class));
 		for (Owner owner : owners) {
@@ -169,6 +182,15 @@ public class JdbcOwnerRepositoryImpl implements OwnerRepository {
         }
 	    return owners;
 	}
+
+    private static String orderBySql(Sort sort) {
+        if (sort == null || sort.isUnsorted()) {
+            return "";
+        }
+        Sort.Order order = sort.iterator().next();
+        OwnerSort ownerSort = OwnerSort.parse(order.getProperty() + "," + order.getDirection().name().toLowerCase());
+        return ownerSort == null ? "" : ownerSort.toSqlOrderBy();
+    }
 
 	@Override
 	@Transactional

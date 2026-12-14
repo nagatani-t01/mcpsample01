@@ -3,6 +3,32 @@ import { Link } from 'react-router';
 
 import { IOwner } from '../../types';
 
+export type OwnerSortField = 'lastName' | 'address' | 'city' | 'telephone';
+
+interface IOwnersTableProps {
+  owners: IOwner[];
+  sort?: string;
+  onSort?: (field: OwnerSortField) => void;
+}
+
+const parseSort = (sort?: string): { field?: string; direction?: 'asc' | 'desc' } => {
+  if (!sort) {
+    return {};
+  }
+  const [field, direction] = sort.split(',');
+  if (direction !== 'asc' && direction !== 'desc') {
+    return { field };
+  }
+  return { field, direction };
+};
+
+const sortIndicator = (active: boolean, direction?: 'asc' | 'desc') => {
+  if (!active || !direction) {
+    return null;
+  }
+  return <span className='owners-sort-indicator'> {direction === 'asc' ? '▲' : '▼'}</span>;
+};
+
 const renderRow = (owner: IOwner) => (
   <tr key={owner.id}>
     <td>
@@ -18,25 +44,48 @@ const renderRow = (owner: IOwner) => (
   </tr>
 );
 
-const renderOwners = (owners: IOwner[]) => (
-  <section>
-    <h2>{owners.length} 件の飼い主が見つかりました</h2>
-    <table className='table table-striped'>
-      <thead>
-        <tr>
-          <th>氏名</th>
-          <th className='hidden-sm hidden-xs'>住所</th>
-          <th>市区町村</th>
-          <th>電話番号</th>
-          <th className='hidden-xs'>ペット</th>
-          <th className='hidden-xs'>ペットの種類</th>
-        </tr>
-      </thead>
-      <tbody>
-        {owners.map(renderRow)}
-      </tbody>
-    </table>
-  </section>
-);
+const renderOwners = (owners: IOwner[], sort: string | undefined, onSort: ((field: OwnerSortField) => void) | undefined) => {
+  const { field: activeField, direction } = parseSort(sort);
+  const header = (label: string, field: OwnerSortField, className?: string) => {
+    const active = activeField === field;
+    if (!onSort) {
+      return <th className={className}>{label}</th>;
+    }
+    return (
+      <th className={className}>
+        <button
+          type='button'
+          className='btn btn-link owners-sort-btn'
+          onClick={() => onSort(field)}
+          style={{ padding: 0, verticalAlign: 'baseline' }}
+        >
+          {label}
+          {sortIndicator(active, direction)}
+        </button>
+      </th>
+    );
+  };
 
-export default ({ owners }: { owners: IOwner[] }) => owners ? renderOwners(owners) : null;
+  return (
+    <section>
+      <h2>{owners.length} 件の飼い主が見つかりました</h2>
+      <table className='table table-striped'>
+        <thead>
+          <tr>
+            {header('氏名', 'lastName')}
+            {header('住所', 'address', 'hidden-sm hidden-xs')}
+            {header('市区町村', 'city')}
+            {header('電話番号', 'telephone')}
+            <th className='hidden-xs'>ペット</th>
+            <th className='hidden-xs'>ペットの種類</th>
+          </tr>
+        </thead>
+        <tbody>
+          {owners.map(renderRow)}
+        </tbody>
+      </table>
+    </section>
+  );
+};
+
+export default ({ owners, sort, onSort }: IOwnersTableProps) => owners ? renderOwners(owners, sort, onSort) : null;

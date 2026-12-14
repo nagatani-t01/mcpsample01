@@ -4,7 +4,7 @@ import { IRouter, Link } from 'react-router';
 import { IOwner, IRouterContext } from '../../types';
 import { url } from '../../util';
 
-import OwnersTable from './OwnersTable';
+import OwnersTable, { OwnerSortField } from './OwnersTable';
 
 
 interface IFindOwnersPageProps {
@@ -14,10 +14,19 @@ interface IFindOwnersPageProps {
 interface IFindOwnersPageState {
   owners?: IOwner[];
   filter?: string;
+  sort?: string;
 }
 
 const getFilterFromLocation = (location) => {
   return location.query ? (location.query as any).lastName : null;
+};
+
+const getSortFromLocation = (location): string | undefined => {
+  if (!location.query) {
+    return undefined;
+  }
+  const sort = (location.query as any).sort;
+  return typeof sort === 'string' && sort.length > 0 ? sort : undefined;
 };
 
 export default class FindOwnersPage extends React.Component<IFindOwnersPageProps, IFindOwnersPageState> {
@@ -31,18 +40,20 @@ export default class FindOwnersPage extends React.Component<IFindOwnersPageProps
     super(props);
     this.onFilterChange = this.onFilterChange.bind(this);
     this.submitSearchForm = this.submitSearchForm.bind(this);
+    this.onSort = this.onSort.bind(this);
 
     this.state = {
-      filter: getFilterFromLocation(props.location)
+      filter: getFilterFromLocation(props.location),
+      sort: getSortFromLocation(props.location)
     };
   }
 
   componentDidMount() {
-    const { filter } = this.state;
+    const { filter, sort } = this.state;
     if (typeof filter === 'string') {
       // only load data on mount (initialy) if filter is specified
       // i.e. lastName query param in uri was set
-      this.fetchData(filter);
+      this.fetchData(filter, sort);
     }
   }
 
@@ -51,17 +62,31 @@ export default class FindOwnersPage extends React.Component<IFindOwnersPageProps
 
     // read the filter from uri
     const filter = getFilterFromLocation(location);
+    const sort = getSortFromLocation(location);
 
     // set state
-    this.setState({ filter });
+    this.setState({ filter, sort });
 
     // load data according to filter
-    this.fetchData(filter);
+    this.fetchData(filter, sort);
   }
 
   onFilterChange(event) {
     this.setState({
       filter: event.target.value as string
+    });
+  }
+
+  onSort(field: OwnerSortField) {
+    const { filter, sort } = this.state;
+    const [activeField, activeDirection] = (sort || '').split(',');
+    const nextDirection = activeField === field && activeDirection === 'asc' ? 'desc' : 'asc';
+    const query: any = { lastName: filter || '' };
+    query.sort = field + ',' + nextDirection;
+
+    this.context.router.push({
+      pathname: '/owners/list',
+      query
     });
   }
 
@@ -72,20 +97,30 @@ export default class FindOwnersPage extends React.Component<IFindOwnersPageProps
    * leads to new properties and thus results in rerending
    */
   submitSearchForm() {
-    const { filter } = this.state;
+    const { filter, sort } = this.state;
+    const query: any = { lastName: filter || '' };
+    if (sort) {
+      query.sort = sort;
+    }
 
     this.context.router.push({
       pathname: '/owners/list',
-      query: { 'lastName': filter || '' }
+      query
     });
   }
 
   /** 
    * Actually loads data from the server
    */
-  fetchData(filter: string) {
-    const query = filter ? encodeURIComponent(filter) : '';
-    const requestUrl = url('api/owners?lastName=' + query);
+  fetchData(filter: string, sort?: string) {
+    const params: string[] = [];
+    if (filter != null && filter !== undefined) {
+      params.push('lastName=' + encodeURIComponent(filter));
+    }
+    if (sort) {
+      params.push('sort=' + encodeURIComponent(sort));
+    }
+    const requestUrl = url('api/owners' + (params.length ? '?' + params.join('&') : ''));
 
     fetch(requestUrl)
       .then(response => response.ok ? response.json() : [])
@@ -94,7 +129,7 @@ export default class FindOwnersPage extends React.Component<IFindOwnersPageProps
   }
 
   render() {
-    const { filter, owners } = this.state;
+    const { filter, owners, sort } = this.state;
 
     return (
       <span>
@@ -118,7 +153,7 @@ export default class FindOwnersPage extends React.Component<IFindOwnersPageProps
             </div>
           </form>
         </section>
-        <OwnersTable owners={owners} />
+        <OwnersTable owners={owners} sort={sort} onSort={this.onSort} />
         <Link className='btn btn-default' to='/owners/new'>飼い主を追加</Link>
       </span>
     );
