@@ -46,4 +46,15 @@ describe('OwnersTable', () => {
     expect(cityButton.text()).toContain('市区町村');
     expect(cityButton.text()).toContain('▼');
   });
+
+  it('does not make telephone header sortable', () => {
+    const wrapper = shallow(
+      <OwnersTable owners={owners as any} sort='city,asc' onSort={jest.fn()} />
+    );
+
+    expect(wrapper.find('button.owners-sort-btn').length).toBe(3);
+    const headers = wrapper.find('th').map(node => node.text());
+    expect(headers).toContain('電話番号');
+    expect(wrapper.find('button.owners-sort-btn').someWhere(btn => btn.text().includes('電話'))).toBe(false);
+  });
 });

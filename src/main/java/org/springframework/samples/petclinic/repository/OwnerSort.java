@@ -28,15 +28,14 @@ import org.springframework.data.domain.Sort;
 public final class OwnerSort {
 
     private static final Set<String> ALLOWED = Set.of(
-        "lastName", "firstName", "address", "city", "telephone"
+        "lastName", "firstName", "address", "city"
     );
 
     private static final Map<String, String> SQL_COLUMNS = Map.of(
         "lastName", "last_name",
         "firstName", "first_name",
         "address", "address",
-        "city", "city",
-        "telephone", "telephone"
+        "city", "city"
     );
 
     private final String property;

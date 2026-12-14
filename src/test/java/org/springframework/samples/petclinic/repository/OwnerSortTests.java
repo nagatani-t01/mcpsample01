@@ -47,6 +47,7 @@ class OwnerSortTests {
     @Test
     void rejectUnknownField() {
         assertNull(OwnerSort.parse("pets,asc"));
+        assertNull(OwnerSort.parse("telephone,asc"));
         assertNull(OwnerSort.parse(""));
         assertNull(OwnerSort.parse(null));
     }

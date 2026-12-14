@@ -107,7 +107,7 @@ paths:
             example: 鈴木
         - name: sort
           in: query
-          description: Sort field and direction (e.g. lastName,asc or city,desc). Allowed fields - lastName, firstName, address, city, telephone.
+          description: Sort field and direction (e.g. lastName,asc or city,desc). Allowed fields - lastName, firstName, address, city.
           required: false
           schema:
             type: string

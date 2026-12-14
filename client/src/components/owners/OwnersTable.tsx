@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 
 import { IOwner } from '../../types';
 
-export type OwnerSortField = 'lastName' | 'address' | 'city' | 'telephone';
+export type OwnerSortField = 'lastName' | 'address' | 'city';
 
 interface IOwnersTableProps {
   owners: IOwner[];
@@ -75,7 +75,7 @@ const renderOwners = (owners: IOwner[], sort: string | undefined, onSort: ((fiel
             {header('氏名', 'lastName')}
             {header('住所', 'address', 'hidden-sm hidden-xs')}
             {header('市区町村', 'city')}
-            {header('電話番号', 'telephone')}
+            <th>電話番号</th>
             <th className='hidden-xs'>ペット</th>
             <th className='hidden-xs'>ペットの種類</th>
           </tr>
