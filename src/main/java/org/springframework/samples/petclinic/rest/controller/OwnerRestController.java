@@ -69,12 +69,12 @@ public class OwnerRestController implements OwnersApi {
 
     @PreAuthorize("hasRole(@roles.OWNER_ADMIN)")
     @Override
-    public ResponseEntity<List<OwnerDto>> listOwners(String lastName) {
+    public ResponseEntity<List<OwnerDto>> listOwners(String lastName, String sort) {
         Collection<Owner> owners;
         if (lastName != null) {
-            owners = this.clinicService.findOwnerByLastName(lastName);
+            owners = this.clinicService.findOwnerByLastName(lastName, sort);
         } else {
-            owners = this.clinicService.findAllOwners();
+            owners = this.clinicService.findAllOwners(sort);
         }
         if (owners.isEmpty()) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);

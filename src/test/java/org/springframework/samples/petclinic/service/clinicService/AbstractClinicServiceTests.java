@@ -343,6 +343,24 @@ abstract class AbstractClinicServiceTests {
     }
 
     @Test
+    void shouldOrderOwnersByCityAscendingViaSql() {
+        Collection<Owner> owners = this.clinicService.findAllOwners("city,asc");
+        assertThat(owners).isNotEmpty();
+        List<String> cities = owners.stream().map(Owner::getCity).toList();
+        List<String> sorted = cities.stream().sorted().toList();
+        assertThat(cities).isEqualTo(sorted);
+    }
+
+    @Test
+    void shouldOrderOwnersByLastNameDescendingViaSql() {
+        Collection<Owner> owners = this.clinicService.findAllOwners("lastName,desc");
+        assertThat(owners).isNotEmpty();
+        List<String> lastNames = owners.stream().map(Owner::getLastName).toList();
+        List<String> sorted = lastNames.stream().sorted(java.util.Comparator.reverseOrder()).toList();
+        assertThat(lastNames).isEqualTo(sorted);
+    }
+
+    @Test
     @Transactional
     void shouldDeleteOwner(){
     	Owner owner = this.clinicService.findOwnerById(1);

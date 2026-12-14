@@ -18,6 +18,7 @@ package org.springframework.samples.petclinic.repository;
 import java.util.Collection;
 
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.Sort;
 import org.springframework.samples.petclinic.model.BaseEntity;
 import org.springframework.samples.petclinic.model.Owner;
 
@@ -44,6 +45,12 @@ public interface OwnerRepository {
     Collection<Owner> findByLastName(String lastName) throws DataAccessException;
 
     /**
+     * Same as {@link #findByLastName(String)} with SQL/JPQL ORDER BY from {@code sort}.
+     * Use {@link Sort#unsorted()} when no ordering is required.
+     */
+    Collection<Owner> findByLastName(String lastName, Sort sort) throws DataAccessException;
+
+    /**
      * Retrieve an <code>Owner</code> from the data store by id.
      *
      * @param id the id to search for
@@ -68,6 +75,12 @@ public interface OwnerRepository {
      * found)
      */
 	Collection<Owner> findAll() throws DataAccessException;
+
+    /**
+     * Same as {@link #findAll()} with SQL/JPQL ORDER BY from {@code sort}.
+     * Use {@link Sort#unsorted()} when no ordering is required.
+     */
+    Collection<Owner> findAll(Sort sort) throws DataAccessException;
 	
     /**
      * Delete an <code>Owner</code> to the data store by <code>Owner</code>.

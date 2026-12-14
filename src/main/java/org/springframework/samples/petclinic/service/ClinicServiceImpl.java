@@ -31,6 +31,7 @@ import org.springframework.samples.petclinic.model.Specialty;
 import org.springframework.samples.petclinic.model.Vet;
 import org.springframework.samples.petclinic.model.Visit;
 import org.springframework.samples.petclinic.repository.OwnerRepository;
+import org.springframework.samples.petclinic.repository.OwnerSort;
 import org.springframework.samples.petclinic.repository.PetRepository;
 import org.springframework.samples.petclinic.repository.PetTypeRepository;
 import org.springframework.samples.petclinic.repository.SpecialtyRepository;
@@ -143,7 +144,17 @@ public class ClinicServiceImpl implements ClinicService {
 	@Override
 	@Transactional(readOnly = true)
 	public Collection<Owner> findAllOwners() throws DataAccessException {
-		return ownerRepository.findAll();
+		return findAllOwners(null);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Collection<Owner> findAllOwners(String sort) throws DataAccessException {
+		OwnerSort ownerSort = OwnerSort.parse(sort);
+		if (ownerSort == null) {
+			return ownerRepository.findAll();
+		}
+		return ownerRepository.findAll(ownerSort.toSpringSort());
 	}
 
 	@Override
@@ -275,7 +286,17 @@ public class ClinicServiceImpl implements ClinicService {
 	@Override
 	@Transactional(readOnly = true)
 	public Collection<Owner> findOwnerByLastName(String lastName) throws DataAccessException {
-		return ownerRepository.findByLastName(lastName);
+		return findOwnerByLastName(lastName, null);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Collection<Owner> findOwnerByLastName(String lastName, String sort) throws DataAccessException {
+		OwnerSort ownerSort = OwnerSort.parse(sort);
+		if (ownerSort == null) {
+			return ownerRepository.findByLastName(lastName);
+		}
+		return ownerRepository.findByLastName(lastName, ownerSort.toSpringSort());
 	}
 
 	@Override
