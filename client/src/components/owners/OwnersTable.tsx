@@ -1,13 +1,14 @@
 import * as React from 'react';
+import { Link } from 'react-router';
 
 import { IOwner } from '../../types';
 
 const renderRow = (owner: IOwner) => (
   <tr key={owner.id}>
     <td>
-      <a href={`/owners/${owner.id}`}>
+      <Link to={`/owners/${owner.id}`}>
         {owner.lastName} {owner.firstName}
-      </a>
+      </Link>
     </td>
     <td className='hidden-sm hidden-xs'>{owner.address}</td>
     <td>{owner.city}</td>
