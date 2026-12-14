@@ -3,6 +3,7 @@
 ## 結果
 - 項目: **T-004** `<a ... />` を `<Link ... />` に置き換える
 - 状態: **pr-open**
+- PR: https://github.com/nagatani-t01/mcpsample01/pull/5
 - ブランチ: `auto/T-004-20261214-101113`
 
 ## 実施内容
