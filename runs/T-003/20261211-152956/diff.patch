@@ -1,0 +1,228 @@
+diff --git a/PROGRESS.md b/PROGRESS.md
+index 634ab7e..571520f 100644
+--- a/PROGRESS.md
++++ b/PROGRESS.md
+@@ -8,8 +8,8 @@
+ | ID | TODO.md の項目 | 状態 | ブランチ / PR | 最終結果 | 失敗理由 |
+ | --- | --- | --- | --- | --- | --- |
+ | T-001 | 多言語化（localization） | done | `auto/T-001-20261211-140046` / https://github.com/nagatani-t01/mcpsample01/pull/2 | サーバー検証メッセージ日本語化・locale=ja・Jestゲート最小修正。記録: `runs/T-001/20261211-140046/` | - |
+-| T-002 | サーバーとクライアントで、バリデーションのエラーメッセージを揃える | pr-open | `auto/T-002-20261211-142242` / https://github.com/nagatani-t01/mcpsample01/pull/3 | NotEmpty/Digits 一致。電話は仕様どおり11桁（人修正後ゲート再計測 OK）。記録: `runs/T-002/20261211-142242/` / 再計測 `runs/T-002/20261211-151906/` | - |
+-| T-003 | フォームにエラーがないときだけ送信できるようにする | todo | - | - | - |
++| T-002 | サーバーとクライアントで、バリデーションのエラーメッセージを揃える | done | `auto/T-002-20261211-142242` / https://github.com/nagatani-t01/mcpsample01/pull/3 | NotEmpty/Digits 一致。電話は仕様どおり11桁（人修正後ゲート再計測 OK）。記録: `runs/T-002/20261211-142242/` / 再計測 `runs/T-002/20261211-151906/` | - |
++| T-003 | フォームにエラーがないときだけ送信できるようにする | in-progress | - | - | - |
+ | T-004 | `<a ... />` を `<Link ... />` に置き換える | todo | - | - | - |
+ | T-005 | テーブルをソート可能なテーブルにする（Table => Sortable Table） | todo | - | - | - |
+ | T-006 | 有効な JSON にならない REST 呼び出し（500 など）を正しく扱い、必ず JSON が返るようにする。エラーはコンソールだけでなく画面にも表示する | todo | - | - | - |
+diff --git a/client/src/components/owners/OwnerEditor.tsx b/client/src/components/owners/OwnerEditor.tsx
+index 9b92f19..30787e7 100644
+--- a/client/src/components/owners/OwnerEditor.tsx
++++ b/client/src/components/owners/OwnerEditor.tsx
+@@ -6,6 +6,7 @@ import { url, submitForm } from '../../util';
+ import Input from '../form/Input';
+ 
+ import { Digits, NotEmpty } from '../form/Constraints';
++import { hasFieldErrors } from '../form/formValidity';
+ 
+ import { IInputChangeHandler, IFieldError, IError, IOwner, IRouterContext } from '../../types';
+ 
+@@ -36,8 +37,23 @@ export default class OwnerEditor extends React.Component<IOwnerEditorProps, IOwn
+     };
+   }
+ 
++  isSubmitEnabled(): boolean {
++    const { owner, error } = this.state;
++    if (!owner || hasFieldErrors(error)) {
++      return false;
++    }
++    return NotEmpty.validate(owner.firstName)
++      && NotEmpty.validate(owner.lastName)
++      && NotEmpty.validate(owner.address)
++      && NotEmpty.validate(owner.city)
++      && Digits(11).validate(owner.telephone);
++  }
++
+   onSubmit(event) {
+     event.preventDefault();
++    if (!this.isSubmitEnabled()) {
++      return;
++    }
+ 
+     const { owner } = this.state;
+ 
+@@ -67,6 +83,7 @@ export default class OwnerEditor extends React.Component<IOwnerEditorProps, IOwn
+ 
+   render() {
+     const { owner, error } = this.state;
++    const submitEnabled = this.isSubmitEnabled();
+     return (
+       <span>
+         <h2>{owner.isNew ? '飼い主の新規登録' : '飼い主の編集'}</h2>
+@@ -80,7 +97,7 @@ export default class OwnerEditor extends React.Component<IOwnerEditorProps, IOwn
+           </div>
+           <div className='form-group'>
+             <div className='col-sm-offset-2 col-sm-10'>
+-              <button className='btn btn-default' type='submit' onClick={this.onSubmit}>{owner.isNew ? '登録' : '更新'}</button>
++              <button className='btn btn-default' type='submit' onClick={this.onSubmit} disabled={!submitEnabled}>{owner.isNew ? '登録' : '更新'}</button>
+             </div>
+           </div>
+         </form>
+diff --git a/client/src/components/pets/PetEditor.tsx b/client/src/components/pets/PetEditor.tsx
+index 8338896..48ce172 100644
+--- a/client/src/components/pets/PetEditor.tsx
++++ b/client/src/components/pets/PetEditor.tsx
+@@ -6,8 +6,10 @@ import { url, submitForm } from '../../util';
+ import Input from '../form/Input';
+ import DateInput from '../form/DateInput';
+ import SelectInput from '../form/SelectInput';
++import { NotEmpty } from '../form/Constraints';
++import { hasFieldErrors } from '../form/formValidity';
+ 
+-import { IError, IOwner, IEditablePet, IRouterContext, ISelectOption } from '../../types';
++import { IError, IOwner, IEditablePet, IRouterContext, ISelectOption, IFieldError } from '../../types';
+ 
+ interface IPetEditorProps {
+   pet: IEditablePet;
+@@ -36,8 +38,22 @@ export default class PetEditor extends React.Component<IPetEditorProps, IPetEdit
+     this.state = { editablePet: Object.assign({}, props.pet ) };
+   }
+ 
++  isSubmitEnabled(): boolean {
++    const { editablePet, error } = this.state;
++    if (!editablePet || hasFieldErrors(error)) {
++      return false;
++    }
++    const hasName = NotEmpty.validate(editablePet.name);
++    const hasBirthDate = !!editablePet.birthDate;
++    const hasType = editablePet.typeId !== null && editablePet.typeId !== undefined && String(editablePet.typeId) !== '';
++    return hasName && hasBirthDate && hasType;
++  }
++
+   onSubmit(event) {
+     event.preventDefault();
++    if (!this.isSubmitEnabled()) {
++      return;
++    }
+ 
+     const { owner, pettypes } = this.props;
+     const { editablePet } = this.state;
+@@ -65,11 +81,15 @@ export default class PetEditor extends React.Component<IPetEditorProps, IPetEdit
+     });
+   }
+ 
+-  onInputChange(name: string, value: string) {
+-    const { editablePet } = this.state;
++  onInputChange(name: string, value: string, fieldError: IFieldError) {
++    const { editablePet, error } = this.state;
+     const modifiedPet = Object.assign({}, editablePet, { [name]: value });
++    const newFieldErrors = error ? Object.assign({}, error.fieldErrors, {[name]: fieldError }) : {[name]: fieldError };
+ 
+-    this.setState({ editablePet: modifiedPet });
++    this.setState({
++      editablePet: modifiedPet,
++      error: { fieldErrors: newFieldErrors }
++    });
+   }
+ 
+   render() {
+@@ -77,6 +97,7 @@ export default class PetEditor extends React.Component<IPetEditorProps, IPetEdit
+     const { editablePet, error } = this.state;
+ 
+     const formLabel = editablePet.isNew ? 'ペットの登録' : 'ペットの更新';
++    const submitEnabled = this.isSubmitEnabled();
+ 
+     return (
+       <span>
+@@ -88,13 +109,13 @@ export default class PetEditor extends React.Component<IPetEditorProps, IPetEdit
+               <div className='col-sm-10'>{owner.lastName} {owner.firstName}</div>
+             </div>
+ 
+-            <Input object={editablePet} error={error} label='名前' name='name' onChange={this.onInputChange} />
++            <Input object={editablePet} error={error} constraint={NotEmpty} label='名前' name='name' onChange={this.onInputChange} />
+             <DateInput object={editablePet} error={error} label='生年月日' name='birthDate' onChange={this.onInputChange} />
+             <SelectInput object={editablePet} error={error} label='種別' name='typeId' options={pettypes} onChange={this.onInputChange} />
+           </div>
+           <div className='form-group'>
+             <div className='col-sm-offset-2 col-sm-10'>
+-              <button className='btn btn-default' type='submit' onClick={this.onSubmit}>{formLabel}</button>
++              <button className='btn btn-default' type='submit' onClick={this.onSubmit} disabled={!submitEnabled}>{formLabel}</button>
+             </div>
+           </div>
+         </form>
+diff --git a/client/src/components/visits/VisitsPage.tsx b/client/src/components/visits/VisitsPage.tsx
+index f5997ae..45c864e 100644
+--- a/client/src/components/visits/VisitsPage.tsx
++++ b/client/src/components/visits/VisitsPage.tsx
+@@ -1,9 +1,10 @@
+ import * as React from 'react';
+ 
+-import { IOwner, IPet, IPetType, IVisit, IError, IRouterContext } from '../../types';
++import { IOwner, IPet, IPetType, IVisit, IError, IRouterContext, IFieldError } from '../../types';
+ 
+ import { url, submitForm } from '../../util';
+ import { NotEmpty } from '../form/Constraints';
++import { hasFieldErrors } from '../form/formValidity';
+ 
+ import DateInput from '../form/DateInput';
+ import Input from '../form/Input';
+@@ -54,8 +55,19 @@ export default class VisitsPage extends React.Component<IVisitsPageProps, IVisit
+     }
+   }
+ 
++  isSubmitEnabled(): boolean {
++    const { visit, error } = this.state || {} as IVisitsPageState;
++    if (!visit || hasFieldErrors(error)) {
++      return false;
++    }
++    return !!visit.date && NotEmpty.validate(visit.description);
++  }
++
+   onSubmit(event) {
+     event.preventDefault();
++    if (!this.isSubmitEnabled()) {
++      return;
++    }
+ 
+     const petId = this.props.params.petId;
+     const { owner, visit } = this.state;
+@@ -78,11 +90,15 @@ export default class VisitsPage extends React.Component<IVisitsPageProps, IVisit
+     });
+   }
+ 
+-  onInputChange(name: string, value: string) {
+-    const { visit } = this.state;
++  onInputChange(name: string, value: string, fieldError: IFieldError) {
++    const { visit, error } = this.state;
++    const newFieldErrors = error ? Object.assign({}, error.fieldErrors, {[name]: fieldError }) : {[name]: fieldError };
+ 
+     this.setState(
+-      { visit: Object.assign({}, visit, { [name]: value }) }
++      {
++        visit: Object.assign({}, visit, { [name]: value }),
++        error: { fieldErrors: newFieldErrors }
++      }
+     );
+   }
+ 
+@@ -95,6 +111,7 @@ export default class VisitsPage extends React.Component<IVisitsPageProps, IVisit
+     const petId = this.props.params.petId;
+ 
+     const pet = owner.pets.find(candidate => candidate.id.toString() === petId);
++    const submitEnabled = this.isSubmitEnabled();
+ 
+     return (
+       <div>
+@@ -109,7 +126,7 @@ export default class VisitsPage extends React.Component<IVisitsPageProps, IVisit
+           </div>
+           <div className='form-group'>
+             <div className='col-sm-offset-2 col-sm-10'>
+-              <button className='btn btn-default' type='submit' onClick={this.onSubmit}>来院を追加</button>
++              <button className='btn btn-default' type='submit' onClick={this.onSubmit} disabled={!submitEnabled}>来院を追加</button>
+             </div>
+           </div>
+         </form>
+@@ -117,5 +134,3 @@ export default class VisitsPage extends React.Component<IVisitsPageProps, IVisit
+     );
+   }
+ }
+-
+-

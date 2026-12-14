@@ -1,0 +1,11 @@
+{
+  "title": "T-003 フォーム送信制御（1つのセッションで両役割を演じた記録）",
+  "messages": [
+    {"speaker": "実装エージェント", "time": "15:29", "text": "T-002 は done／PR #3 マージ済みなので T-003 に着手します。Owner/Pet/Visit の送信ボタンを、必須未入力や fieldError があるとき disabled にします。"},
+    {"speaker": "レビューエージェント", "time": "15:30", "text": "onSubmit 側でもガードしてください。共通判定は小さく切り出し、テストを付けてください。"},
+    {"speaker": "実装エージェント", "time": "15:31", "text": "formValidity.hasFieldErrors を追加。OwnerEditor / PetEditor / VisitsPage で isSubmitEnabled と disabled / onSubmit ガードを実装。Jest も追加しました。"},
+    {"speaker": "レビューエージェント", "time": "15:32", "text": "ゲート結果を確認してください。"},
+    {"speaker": "実装エージェント", "time": "15:32", "text": "backend 185/0、mcp 21/0、Jest 18/0、webpack 成功です。"},
+    {"speaker": "レビューエージェント", "time": "15:32", "text": "範囲は T-003 内。PR 可否: 可。"}
+  ]
+}

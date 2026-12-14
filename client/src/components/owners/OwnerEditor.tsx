@@ -6,6 +6,7 @@ import { url, submitForm } from '../../util';
 import Input from '../form/Input';
 
 import { Digits, NotEmpty } from '../form/Constraints';
+import { hasFieldErrors } from '../form/formValidity';
 
 import { IInputChangeHandler, IFieldError, IError, IOwner, IRouterContext } from '../../types';
 
@@ -36,8 +37,23 @@ export default class OwnerEditor extends React.Component<IOwnerEditorProps, IOwn
     };
   }
 
+  isSubmitEnabled(): boolean {
+    const { owner, error } = this.state;
+    if (!owner || hasFieldErrors(error)) {
+      return false;
+    }
+    return NotEmpty.validate(owner.firstName)
+      && NotEmpty.validate(owner.lastName)
+      && NotEmpty.validate(owner.address)
+      && NotEmpty.validate(owner.city)
+      && Digits(11).validate(owner.telephone);
+  }
+
   onSubmit(event) {
     event.preventDefault();
+    if (!this.isSubmitEnabled()) {
+      return;
+    }
 
     const { owner } = this.state;
 
@@ -67,6 +83,7 @@ export default class OwnerEditor extends React.Component<IOwnerEditorProps, IOwn
 
   render() {
     const { owner, error } = this.state;
+    const submitEnabled = this.isSubmitEnabled();
     return (
       <span>
         <h2>{owner.isNew ? '飼い主の新規登録' : '飼い主の編集'}</h2>
@@ -80,7 +97,7 @@ export default class OwnerEditor extends React.Component<IOwnerEditorProps, IOwn
           </div>
           <div className='form-group'>
             <div className='col-sm-offset-2 col-sm-10'>
-              <button className='btn btn-default' type='submit' onClick={this.onSubmit}>{owner.isNew ? '登録' : '更新'}</button>
+              <button className='btn btn-default' type='submit' onClick={this.onSubmit} disabled={!submitEnabled}>{owner.isNew ? '登録' : '更新'}</button>
             </div>
           </div>
         </form>
