@@ -3,6 +3,7 @@ import OwnerEditor from './OwnerEditor';
 
 import { IOwner } from '../../types';
 import { fetchJson, errorMessageFromBody } from '../../util';
+import { t } from '../../i18n';
 import ApiErrorMessage from '../ApiErrorMessage';
 
 interface IEditOwnerPageProps {
@@ -32,7 +33,7 @@ export default class EditOwnerPage extends React.Component<IEditOwnerPageProps, 
           }
           this.setState({ owner: result.body, error: undefined });
         })
-        .catch(() => this.setState({ error: '飼い主情報の取得に失敗しました。' }));
+        .catch(() => this.setState({ error: t('飼い主情報の取得に失敗しました。') }));
     }
   }
   render() {
@@ -40,7 +41,7 @@ export default class EditOwnerPage extends React.Component<IEditOwnerPageProps, 
     if (error) {
       return (
         <span>
-          <h2>飼い主の編集</h2>
+          <h2>{t('飼い主の編集')}</h2>
           <ApiErrorMessage message={error} />
         </span>
       );

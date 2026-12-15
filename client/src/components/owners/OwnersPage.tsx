@@ -2,6 +2,7 @@ import * as React from 'react';
 
 import { IOwner } from '../../types';
 import { fetchJson, errorMessageFromBody } from '../../util';
+import { t } from '../../i18n';
 
 import ApiErrorMessage from '../ApiErrorMessage';
 import OwnerInformation from './OwnerInformation';
@@ -36,7 +37,7 @@ export default class OwnersPage extends React.Component<IOwnersPageProps, IOwner
           }
           this.setState({ owner: result.body, error: undefined });
         })
-        .catch(() => this.setState({ error: '飼い主情報の取得に失敗しました。' }));
+        .catch(() => this.setState({ error: t('飼い主情報の取得に失敗しました。') }));
     }
   }
 
@@ -46,14 +47,14 @@ export default class OwnersPage extends React.Component<IOwnersPageProps, IOwner
     if (error) {
       return (
         <span>
-          <h2>飼い主情報</h2>
+          <h2>{t('飼い主情報')}</h2>
           <ApiErrorMessage message={error} />
         </span>
       );
     }
 
     if (!owner) {
-      return <h2>飼い主情報を読み込み中…</h2>;
+      return <h2>{t('飼い主情報を読み込み中…')}</h2>;
     }
 
     return (

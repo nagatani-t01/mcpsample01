@@ -4,6 +4,7 @@ import { shallow } from 'enzyme';
 import { Link } from 'react-router';
 
 import OwnersTable from '../../../../src/components/owners/OwnersTable';
+import { setLocale } from '../../../../src/i18n';
 
 describe('OwnersTable', () => {
   const owners = [{
@@ -15,6 +16,10 @@ describe('OwnersTable', () => {
     telephone: '03011112222',
     pets: []
   }];
+
+  afterEach(() => {
+    setLocale('ja');
+  });
 
   it('uses Link instead of anchor for owner detail', () => {
     const wrapper = shallow(<OwnersTable owners={owners as any} />);
@@ -56,5 +61,15 @@ describe('OwnersTable', () => {
     const headers = wrapper.find('th').map(node => node.text());
     expect(headers).toContain('電話番号');
     expect(wrapper.find('button.owners-sort-btn').someWhere(btn => btn.text().includes('電話'))).toBe(false);
+  });
+
+  it('shows English labels when locale is en', () => {
+    setLocale('en');
+    const wrapper = shallow(
+      <OwnersTable owners={owners as any} sort='city,asc' onSort={jest.fn()} />
+    );
+    expect(wrapper.find('h2').text()).toBe('1 Owners found');
+    expect(wrapper.find('button.owners-sort-btn').at(0).text()).toContain('Name');
+    expect(wrapper.find('th').map(node => node.text())).toContain('Telephone');
   });
 });
