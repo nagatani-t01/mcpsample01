@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { url } from '../util';
+import { fetchJson, errorMessageFromBody } from '../util';
 
 interface IShownError {
   status?: string;
@@ -20,14 +20,13 @@ export default class ErrorPage extends React.Component<void, IErrorPageState> {
   }
 
   componentDidMount() {
-    fetch(url('api/oops'))
-      .then(response => response.json().then(body => ({ status: response.status, body })))
+    fetchJson('api/oops')
       .then(result => this.setState({
         error: {
           status: String(result.status),
           message: result.body.message,
           className: result.body.className,
-          exMessage: result.body.exMessage
+          exMessage: result.body.exMessage || errorMessageFromBody(result.body, result.status)
         }
       }))
       .catch(() => this.setState({ error: { message: 'エラー情報の取得に失敗しました。' } }));

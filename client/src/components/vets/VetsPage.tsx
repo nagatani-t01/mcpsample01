@@ -1,12 +1,13 @@
 import * as React from 'react';
 
-import { IRouter, Link } from 'react-router';
-import { url } from '../../util';
+import { fetchJson, errorMessageFromBody } from '../../util';
 
+import ApiErrorMessage from '../ApiErrorMessage';
 import { IVet } from '../../types';
 
 interface IVetsPageState {
   vets: IVet[];
+  error?: string;
 }
 
 export default class VetsPage extends React.Component<void, IVetsPageState> {
@@ -17,15 +18,26 @@ export default class VetsPage extends React.Component<void, IVetsPageState> {
   }
 
   componentDidMount() {
-    const requestUrl = url('api/vets');
-
-    fetch(requestUrl)
-      .then(response => response.json())
-      .then(vets => { console.log('vets', vets); this.setState({ vets }); });
+    fetchJson('api/vets')
+      .then(result => {
+        if (!result.ok) {
+          this.setState({
+            vets: [],
+            error: errorMessageFromBody(result.body, result.status)
+          });
+          return;
+        }
+        console.log('vets', result.body);
+        this.setState({ vets: result.body, error: undefined });
+      })
+      .catch(() => this.setState({
+        vets: [],
+        error: '獣医師一覧の取得に失敗しました。'
+      }));
   }
 
   render() {
-    const { vets } = this.state;
+    const { vets, error } = this.state;
 
     if (!vets) {
       return <h2>獣医師</h2>;
@@ -34,6 +46,7 @@ export default class VetsPage extends React.Component<void, IVetsPageState> {
     return (
       <span>
         <h2>獣医師</h2>
+        <ApiErrorMessage message={error} />
         <table className='table table-striped'>
           <thead>
             <tr>

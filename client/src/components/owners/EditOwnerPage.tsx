@@ -2,29 +2,49 @@ import * as React from 'react';
 import OwnerEditor from './OwnerEditor';
 
 import { IOwner } from '../../types';
-import { url } from '../../util';
+import { fetchJson, errorMessageFromBody } from '../../util';
+import ApiErrorMessage from '../ApiErrorMessage';
 
 interface IEditOwnerPageProps {
   params?: { ownerId?: string };
 }
 
 interface IEditOwnerPageState {
-  owner: IOwner;
+  owner?: IOwner;
+  error?: string;
 }
 
 export default class EditOwnerPage extends React.Component<IEditOwnerPageProps, IEditOwnerPageState> {
+  constructor() {
+    super();
+    this.state = {};
+  }
+
   componentDidMount() {
     const { params } = this.props;
 
     if (params && params.ownerId) {
-      const fetchUrl = url(`/api/owners/${params.ownerId}`);
-      fetch(fetchUrl)
-        .then(response => response.json())
-        .then(owner => this.setState({ owner }));
+      fetchJson(`/api/owners/${params.ownerId}`)
+        .then(result => {
+          if (!result.ok) {
+            this.setState({ error: errorMessageFromBody(result.body, result.status) });
+            return;
+          }
+          this.setState({ owner: result.body, error: undefined });
+        })
+        .catch(() => this.setState({ error: '飼い主情報の取得に失敗しました。' }));
     }
   }
   render() {
-    const owner = this.state && this.state.owner;
+    const { owner, error } = this.state;
+    if (error) {
+      return (
+        <span>
+          <h2>飼い主の編集</h2>
+          <ApiErrorMessage message={error} />
+        </span>
+      );
+    }
     if (owner) {
       return <OwnerEditor initialOwner={owner} />;
     }

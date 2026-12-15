@@ -2,8 +2,7 @@ import * as React from 'react';
 
 import { IOwner, IEditablePet, ISelectOption } from '../../types';
 
-import { url } from '../../util';
-
+import ApiErrorMessage from '../ApiErrorMessage';
 import LoadingPanel from './LoadingPanel';
 import PetEditor from './PetEditor';
 
@@ -17,6 +16,7 @@ interface INewPetPageState {
   pet?: IEditablePet;
   owner?: IOwner;
   pettypes?: ISelectOption[];
+  error?: string;
 };
 
 const NEW_PET: IEditablePet = {
@@ -29,13 +29,31 @@ const NEW_PET: IEditablePet = {
 
 export default class NewPetPage extends React.Component<INewPetPageProps, INewPetPageState> {
 
+  constructor() {
+    super();
+    this.state = {};
+  }
+
   componentDidMount() {
     createPetEditorModel(this.props.params.ownerId, Promise.resolve(NEW_PET))
-      .then(model => this.setState(model));
+      .then(model => this.setState(Object.assign({}, model, { error: undefined })))
+      .catch(err => this.setState({
+        error: (err && err.message) ? err.message : 'ペット登録画面の読み込みに失敗しました。'
+      }));
   }
 
   render() {
-    if (!this.state) {
+    const { error } = this.state || {} as INewPetPageState;
+    if (error) {
+      return (
+        <span>
+          <h2>ペットの登録</h2>
+          <ApiErrorMessage message={error} />
+        </span>
+      );
+    }
+
+    if (!this.state || !this.state.pet) {
       return <LoadingPanel />;
     }
 

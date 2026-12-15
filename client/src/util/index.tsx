@@ -34,6 +34,54 @@ const fieldErrorsFromHeader = (response: Response) => {
   }
 };
 
+export interface IFetchJsonResult {
+  status: number;
+  ok: boolean;
+  body: any;
+}
+
+/** Extract a human-readable message from an API error body. */
+export const errorMessageFromBody = (body: any, status?: number): string => {
+  if (body == null) {
+    return status ? 'リクエストに失敗しました (HTTP ' + status + ')' : 'リクエストに失敗しました。';
+  }
+  if (typeof body === 'string') {
+    return body;
+  }
+  if (body.exMessage) {
+    return body.exMessage;
+  }
+  if (body.message) {
+    return body.message;
+  }
+  return status ? 'リクエストに失敗しました (HTTP ' + status + ')' : 'リクエストに失敗しました。';
+};
+
+/**
+ * GET/任意メソッド向けの最小ヘルパ。非 JSON でも落ちず、ok / status / body を返す。
+ * fetch 全面集約は T-007 の範囲。
+ */
+export const fetchJson = (path: string, init?: RequestInit): Promise<IFetchJsonResult> => {
+  const requestUrl = url(path);
+  return fetch(requestUrl, init)
+    .then(response => response.text().then(text => {
+      let body: any = {};
+      if (text) {
+        try {
+          body = JSON.parse(text);
+        } catch (e) {
+          body = { message: text };
+        }
+      }
+      if (!response.ok && !body.message && !body.exMessage) {
+        body = Object.assign({}, body, {
+          message: 'リクエストに失敗しました (HTTP ' + response.status + ')'
+        });
+      }
+      return { status: response.status, ok: response.ok, body };
+    }));
+};
+
 /**
  * path: relative PATH without host and port (i.e. '/api/123')
  * data: object that will be passed as request body

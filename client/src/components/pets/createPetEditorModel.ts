@@ -1,15 +1,22 @@
 import { IPetType, ISelectOption } from '../../types';
-import { url, submitForm } from '../../util';
+import { fetchJson, errorMessageFromBody } from '../../util';
 
 const toSelectOptions = (pettypes: IPetType[]): ISelectOption[] => pettypes.map(pettype => ({ value: pettype.id, name: pettype.name }));
 
+const rejectUnlessOk = (result: { ok: boolean; status: number; body: any }, fallback: string) => {
+  if (!result.ok) {
+    return Promise.reject(new Error(errorMessageFromBody(result.body, result.status) || fallback));
+  }
+  return Promise.resolve(result.body);
+};
+
 export default (ownerId: string, petLoaderPromise: Promise<any>): Promise<any> => {
   return Promise.all(
-    [fetch(url('/api/pettypes'))
-      .then(response => response.json())
+    [fetchJson('/api/pettypes')
+      .then(result => rejectUnlessOk(result, 'ペット種別の取得に失敗しました。'))
       .then(toSelectOptions),
-    fetch(url('/api/owners/' + ownerId))
-      .then(response => response.json()),
+    fetchJson('/api/owners/' + ownerId)
+      .then(result => rejectUnlessOk(result, '飼い主情報の取得に失敗しました。')),
       petLoaderPromise,
     ]
   ).then(results => ({
