@@ -1,4 +1,7 @@
+import { MessageKey } from './MessageKey';
+
 export type Locale = 'ja' | 'en';
+export { MessageKey };
 
 export interface ITranslateOptions {
   context?: string;
@@ -74,8 +77,10 @@ export const subscribe = (listener: () => void): (() => void) => {
 /**
  * Translate by Japanese source key.
  * Opaque ID keys are intentionally not supported as the source of truth.
+ * `japanese` must be a key present in en.json (MessageKey) — missing keys are a TypeScript error.
+ * Escape hatch for rare dynamic cases: `t(expr as MessageKey)`.
  */
-export const t = (japanese: string, options?: ITranslateOptions): string => {
+export const t = (japanese: MessageKey, options?: ITranslateOptions): string => {
   const key = lookupKey(japanese, options && options.context);
   const catalog = catalogs[currentLocale] || {};
   const translated = currentLocale === 'ja'

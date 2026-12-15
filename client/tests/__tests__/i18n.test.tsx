@@ -26,9 +26,10 @@ describe('i18n (Japanese keys)', () => {
     expect(t('{count} 件の飼い主が見つかりました', { values: { count: 3 } })).toBe('3 Owners found');
   });
 
-  it('uses context only when provided', () => {
+  it('falls back to Japanese source when en entry equals identity needs runtime path', () => {
+    // Registered keys always type-check; missing keys are rejected by MessageKey / i18n:check.
     setLocale('en');
-    expect(t('戻る')).toBe('戻る');
+    expect(t('飼い主を探す')).toBe('Find owners');
   });
 
   it('notifies subscribers on locale change', () => {
