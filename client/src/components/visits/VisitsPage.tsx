@@ -2,10 +2,11 @@ import * as React from 'react';
 
 import { IOwner, IPet, IPetType, IVisit, IError, IRouterContext, IFieldError } from '../../types';
 
-import { url, submitForm } from '../../util';
+import { url, submitForm, fetchJson, errorMessageFromBody } from '../../util';
 import { NotEmpty } from '../form/Constraints';
 import { hasFieldErrors } from '../form/formValidity';
 
+import ApiErrorMessage from '../ApiErrorMessage';
 import DateInput from '../form/DateInput';
 import Input from '../form/Input';
 import PetDetails from './PetDetails';
@@ -22,6 +23,7 @@ interface IVisitsPageState {
   visit?: IVisit;
   owner?: IOwner;
   error?: IError;
+  loadError?: string;
 }
 
 export default class VisitsPage extends React.Component<IVisitsPageProps, IVisitsPageState> {
@@ -44,14 +46,19 @@ export default class VisitsPage extends React.Component<IVisitsPageProps, IVisit
     const { params } = this.props;
 
     if (params && params.ownerId) {
-      fetch(url(`/api/owners/${params.ownerId}`))
-        .then(response => response.json())
-        .then(owner => this.setState(
-          {
-            owner: owner,
-            visit: { id: null, isNew: true, date: null, description: '' }
-          })
-        );
+      fetchJson(`/api/owners/${params.ownerId}`)
+        .then(result => {
+          if (!result.ok) {
+            this.setState({ loadError: errorMessageFromBody(result.body, result.status) });
+            return;
+          }
+          this.setState({
+            owner: result.body,
+            visit: { id: null, isNew: true, date: null, description: '' },
+            loadError: undefined
+          });
+        })
+        .catch(() => this.setState({ loadError: '飼い主情報の取得に失敗しました。' }));
     }
   }
 
@@ -107,7 +114,21 @@ export default class VisitsPage extends React.Component<IVisitsPageProps, IVisit
       return <h2>読み込み中…</h2>;
     }
 
-    const { owner, error, visit } = this.state;
+    const { owner, error, visit, loadError } = this.state;
+
+    if (loadError) {
+      return (
+        <div>
+          <h2>来院の登録</h2>
+          <ApiErrorMessage message={loadError} />
+        </div>
+      );
+    }
+
+    if (!owner || !visit) {
+      return <h2>読み込み中…</h2>;
+    }
+
     const petId = this.props.params.petId;
 
     const pet = owner.pets.find(candidate => candidate.id.toString() === petId);

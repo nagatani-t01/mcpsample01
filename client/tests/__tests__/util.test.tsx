@@ -1,6 +1,6 @@
 require('jest');
 
-import { url, submitForm } from '../../src/util';
+import { url, submitForm, fetchJson, errorMessageFromBody } from '../../src/util';
 
 import * as React from 'react';
 
@@ -11,6 +11,49 @@ describe('util', () => {
   describe('url', () => {
     it('returns url with full path', () => {
       expect(url('xxx')).toBe('http://localhost:9966/petclinic/xxx');
+    });
+  });
+
+  describe('errorMessageFromBody', () => {
+    it('prefers exMessage then message', () => {
+      expect(errorMessageFromBody({ exMessage: 'boom', message: 'other' })).toBe('boom');
+      expect(errorMessageFromBody({ message: 'hello' })).toBe('hello');
+      expect(errorMessageFromBody({}, 500)).toBe('リクエストに失敗しました (HTTP 500)');
+    });
+  });
+
+  describe('fetchJson', () => {
+    beforeEach(() => fetchMock.mockClear());
+
+    it('parses JSON ok responses', () => {
+      fetchMock.mockResponse(JSON.stringify([{ id: 1 }]), { status: 200 });
+      return fetchJson('api/owners').then(result => {
+        expect(result.ok).toBe(true);
+        expect(result.status).toBe(200);
+        expect(result.body).toEqual([{ id: 1 }]);
+      });
+    });
+
+    it('does not throw on non-JSON error bodies', () => {
+      fetchMock.mockResponse('<html>oops</html>', { status: 500 });
+      return fetchJson('api/oops').then(result => {
+        expect(result.ok).toBe(false);
+        expect(result.status).toBe(500);
+        expect(result.body.message).toBe('<html>oops</html>');
+      });
+    });
+
+    it('surfaces JSON server errors', () => {
+      fetchMock.mockResponse(
+        JSON.stringify({ className: 'java.lang.RuntimeException', exMessage: 'Expected failure' }),
+        { status: 500 }
+      );
+      return fetchJson('api/oops').then(result => {
+        expect(result.ok).toBe(false);
+        expect(result.status).toBe(500);
+        expect(result.body.exMessage).toBe('Expected failure');
+        expect(errorMessageFromBody(result.body, result.status)).toBe('Expected failure');
+      });
     });
   });
 

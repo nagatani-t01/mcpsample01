@@ -1,9 +1,10 @@
 import * as React from 'react';
 
-import { IRouter, Link } from 'react-router';
+import { Link } from 'react-router';
 import { IOwner, IRouterContext } from '../../types';
-import { url } from '../../util';
+import { fetchJson, errorMessageFromBody } from '../../util';
 
+import ApiErrorMessage from '../ApiErrorMessage';
 import OwnersTable, { OwnerSortField } from './OwnersTable';
 
 
@@ -15,6 +16,7 @@ interface IFindOwnersPageState {
   owners?: IOwner[];
   filter?: string;
   sort?: string;
+  error?: string;
 }
 
 const getFilterFromLocation = (location) => {
@@ -120,21 +122,34 @@ export default class FindOwnersPage extends React.Component<IFindOwnersPageProps
     if (sort) {
       params.push('sort=' + encodeURIComponent(sort));
     }
-    const requestUrl = url('api/owners' + (params.length ? '?' + params.join('&') : ''));
+    const path = 'api/owners' + (params.length ? '?' + params.join('&') : '');
 
-    fetch(requestUrl)
-      .then(response => response.ok ? response.json() : [])
-      .then(owners => { this.setState({ owners: Array.isArray(owners) ? owners : [] }); })
-      .catch(() => this.setState({ owners: [] }));
+    fetchJson(path)
+      .then(result => {
+        if (!result.ok) {
+          this.setState({
+            owners: [],
+            error: errorMessageFromBody(result.body, result.status)
+          });
+          return;
+        }
+        const owners = Array.isArray(result.body) ? result.body : [];
+        this.setState({ owners, error: undefined });
+      })
+      .catch(() => this.setState({
+        owners: [],
+        error: '飼い主一覧の取得に失敗しました。'
+      }));
   }
 
   render() {
-    const { filter, owners, sort } = this.state;
+    const { filter, owners, sort, error } = this.state;
 
     return (
       <span>
         <section>
           <h2>飼い主を探す</h2>
+          <ApiErrorMessage message={error} />
 
           <form className='form-horizontal' action='javascript:void(0)'>
             <div className='form-group'>
@@ -158,4 +173,4 @@ export default class FindOwnersPage extends React.Component<IFindOwnersPageProps
       </span>
     );
   }
-};
+}

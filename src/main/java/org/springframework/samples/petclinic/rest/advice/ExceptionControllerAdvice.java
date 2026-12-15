@@ -18,17 +18,23 @@ package org.springframework.samples.petclinic.rest.advice;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.samples.petclinic.rest.controller.BindingErrorsResponse;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
@@ -53,7 +59,9 @@ public class ExceptionControllerAdvice {
         } catch (JsonProcessingException e1) {
             e1.printStackTrace();
         }
-        return ResponseEntity.badRequest().body(respJSONstring);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        return new ResponseEntity<>(respJSONstring, headers, resolveStatus(e));
     }
 
     /**
@@ -77,7 +85,24 @@ public class ExceptionControllerAdvice {
         return new ResponseEntity<>(headers, HttpStatus.BAD_REQUEST);
     }
 
-    private class ErrorInfo {
+    private HttpStatus resolveStatus(Exception e) {
+        if (e instanceof ResponseStatusException) {
+            return HttpStatus.valueOf(((ResponseStatusException) e).getStatusCode().value());
+        }
+        if (e instanceof HttpMessageNotReadableException
+                || e instanceof IllegalArgumentException
+                || e instanceof MethodArgumentTypeMismatchException
+                || e instanceof MissingServletRequestParameterException) {
+            return HttpStatus.BAD_REQUEST;
+        }
+        ResponseStatus responseStatus = AnnotatedElementUtils.findMergedAnnotation(e.getClass(), ResponseStatus.class);
+        if (responseStatus != null) {
+            return responseStatus.code();
+        }
+        return HttpStatus.INTERNAL_SERVER_ERROR;
+    }
+
+    private static class ErrorInfo {
         public final String className;
         public final String exMessage;
 
