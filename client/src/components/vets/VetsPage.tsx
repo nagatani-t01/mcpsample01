@@ -1,6 +1,7 @@
 import * as React from 'react';
 
 import { fetchJson, errorMessageFromBody } from '../../util';
+import { t } from '../../i18n';
 
 import ApiErrorMessage from '../ApiErrorMessage';
 import { IVet } from '../../types';
@@ -32,7 +33,7 @@ export default class VetsPage extends React.Component<void, IVetsPageState> {
       })
       .catch(() => this.setState({
         vets: [],
-        error: '獣医師一覧の取得に失敗しました。'
+        error: t('獣医師一覧の取得に失敗しました。')
       }));
   }
 
@@ -40,18 +41,18 @@ export default class VetsPage extends React.Component<void, IVetsPageState> {
     const { vets, error } = this.state;
 
     if (!vets) {
-      return <h2>獣医師</h2>;
+      return <h2>{t('獣医師')}</h2>;
     }
 
     return (
       <span>
-        <h2>獣医師</h2>
+        <h2>{t('獣医師')}</h2>
         <ApiErrorMessage message={error} />
         <table className='table table-striped'>
           <thead>
             <tr>
-              <th>氏名</th>
-              <th>専門</th>
+              <th>{t('氏名')}</th>
+              <th>{t('専門')}</th>
             </tr>
           </thead>
           <tbody>
@@ -59,7 +60,7 @@ export default class VetsPage extends React.Component<void, IVetsPageState> {
             {vets.map(vet => (
               <tr key={vet.id}>
                 <td>{vet.lastName} {vet.firstName}</td>
-                <td>{vet.specialties.length > 0 ? vet.specialties.map(specialty => specialty.name).join('、') : 'なし'}</td>
+                <td>{vet.specialties.length > 0 ? vet.specialties.map(specialty => specialty.name).join('、') : t('なし')}</td>
               </tr>
             ))}
           </tbody>

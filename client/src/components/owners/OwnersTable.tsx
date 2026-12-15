@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Link } from 'react-router';
 
 import { IOwner } from '../../types';
+import { t } from '../../i18n';
 
 export type OwnerSortField = 'lastName' | 'address' | 'city';
 
@@ -68,16 +69,16 @@ const renderOwners = (owners: IOwner[], sort: string | undefined, onSort: ((fiel
 
   return (
     <section>
-      <h2>{owners.length} 件の飼い主が見つかりました</h2>
+      <h2>{t('{count} 件の飼い主が見つかりました', { values: { count: owners.length } })}</h2>
       <table className='table table-striped'>
         <thead>
           <tr>
-            {header('氏名', 'lastName')}
-            {header('住所', 'address', 'hidden-sm hidden-xs')}
-            {header('市区町村', 'city')}
-            <th>電話番号</th>
-            <th className='hidden-xs'>ペット</th>
-            <th className='hidden-xs'>ペットの種類</th>
+            {header(t('氏名'), 'lastName')}
+            {header(t('住所'), 'address', 'hidden-sm hidden-xs')}
+            {header(t('市区町村'), 'city')}
+            <th>{t('電話番号')}</th>
+            <th className='hidden-xs'>{t('ペット')}</th>
+            <th className='hidden-xs'>{t('ペットの種類')}</th>
           </tr>
         </thead>
         <tbody>

@@ -2,13 +2,14 @@ import * as React from 'react';
 
 import { Link } from 'react-router';
 import { IOwner, IPet } from '../../types';
+import { t } from '../../i18n';
 
 const VisitsTable = ({ ownerId, pet }: { ownerId: number, pet: IPet }) => (
   <table className='table-condensed'>
     <thead>
       <tr>
-        <th>来院日</th>
-        <th>来院内容</th>
+        <th>{t('来院日')}</th>
+        <th>{t('来院内容')}</th>
       </tr>
     </thead>
     <tbody>
@@ -20,30 +21,31 @@ const VisitsTable = ({ ownerId, pet }: { ownerId: number, pet: IPet }) => (
       ))}
       <tr>
         <td>
-          <Link to={`/owners/${ownerId}/pets/${pet.id}/edit`}>ペットを編集</Link>
+          <Link to={`/owners/${ownerId}/pets/${pet.id}/edit`}>{t('ペットを編集')}</Link>
         </td>
         <td>
-          <Link to={`/owners/${ownerId}/pets/${pet.id}/visits/new`}>来院を追加</Link>
+          <Link to={`/owners/${ownerId}/pets/${pet.id}/visits/new`}>{t('来院を追加')}</Link>
         </td>
       </tr>
     </tbody>
   </table>
 );
 
+
 export default ({ owner }: { owner: IOwner }) => (
   <section>
-    <h2>ペットと来院</h2>
+    <h2>{t('ペットと来院')}</h2>
     <table className='table table-striped'>
       <tbody>
         {owner.pets.map(pet => (
           <tr key={pet.id}>
             <td style={{ 'verticalAlign': 'top' }}>
               <dl className='dl-horizontal'>
-                <dt>ペット名</dt>
+                <dt>{t('ペット名')}</dt>
                 <dd>{pet.name}</dd>
-                <dt>生年月日</dt>
+                <dt>{t('生年月日')}</dt>
                 <dd>{pet.birthDate}</dd>
-                <dt>種別</dt>
+                <dt>{t('種別')}</dt>
                 <dd>{pet.type.name}</dd>
               </dl>
             </td>

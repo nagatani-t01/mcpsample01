@@ -1,3 +1,5 @@
 import * as React from 'react';
 
-export default () => <h3>お探しのページは見つかりませんでした。</h3>;
+import { t } from '../i18n';
+
+export default () => <h3>{t('お探しのページは見つかりませんでした。')}</h3>;

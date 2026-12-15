@@ -9,6 +9,8 @@
     "install-types": "typings install",
     "test": "jest",
     "test:watch": "jest --watchAll --no-cache",
+    "i18n:gen": "node scripts/i18n-gen-keys.js",
+    "i18n:check": "node scripts/i18n-gen-keys.js && node scripts/i18n-check.js",
     "start": "node server.js",
     "build:clean": "rimraf ./public/dist && webpack --config webpack.config.js",
     "build:prod": "rimraf ./public/dist && NODE_ENV=production webpack --config webpack.config.prod.js"
@@ -62,7 +64,8 @@
     "moduleFileExtensions": [
       "ts",
       "tsx",
-      "js"
+      "js",
+      "json"
     ],
     "transform": {
       "^.+\\.(ts|tsx|js)$": [

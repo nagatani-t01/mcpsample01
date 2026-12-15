@@ -1,4 +1,5 @@
 import { IHttpMethod } from '../types';
+import { t } from '../i18n';
 
 declare var __API_SERVER_URL__;
 const BACKEND_URL = (typeof __API_SERVER_URL__ === 'undefined' ? 'http://localhost:9966/petclinic' : __API_SERVER_URL__);
@@ -43,7 +44,9 @@ export interface IFetchJsonResult {
 /** Extract a human-readable message from an API error body. */
 export const errorMessageFromBody = (body: any, status?: number): string => {
   if (body == null) {
-    return status ? 'リクエストに失敗しました (HTTP ' + status + ')' : 'リクエストに失敗しました。';
+    return status
+      ? t('リクエストに失敗しました (HTTP {status})', { values: { status: status } })
+      : t('リクエストに失敗しました。');
   }
   if (typeof body === 'string') {
     return body;
@@ -54,10 +57,10 @@ export const errorMessageFromBody = (body: any, status?: number): string => {
   if (body.message) {
     return body.message;
   }
-  return status ? 'リクエストに失敗しました (HTTP ' + status + ')' : 'リクエストに失敗しました。';
+  return status
+    ? t('リクエストに失敗しました (HTTP {status})', { values: { status: status } })
+    : t('リクエストに失敗しました。');
 };
-
-const NETWORK_ERROR_MESSAGE = 'ネットワークエラーが発生しました。';
 
 /**
  * 共通通信層。GET/任意メソッド向け。非 JSON・ネットワーク失敗でも落ちず、ok / status / body を返す。
@@ -81,7 +84,7 @@ export const fetchJson = (path: string, init?: RequestInit): Promise<IFetchJsonR
       }
       if (!response.ok && !body.message && !body.exMessage) {
         body = Object.assign({}, body, {
-          message: 'リクエストに失敗しました (HTTP ' + response.status + ')'
+          message: t('リクエストに失敗しました (HTTP {status})', { values: { status: response.status } })
         });
       }
       return { status: response.status, ok: response.ok, body };
@@ -90,11 +93,10 @@ export const fetchJson = (path: string, init?: RequestInit): Promise<IFetchJsonR
       return {
         status: 0,
         ok: false,
-        body: { message: NETWORK_ERROR_MESSAGE }
+        body: { message: t('ネットワークエラーが発生しました。') }
       };
     });
 };
-
 /**
  * path: relative PATH without host and port (i.e. '/api/123')
  * data: object that will be passed as request body
