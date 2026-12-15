@@ -55,6 +55,16 @@ describe('util', () => {
         expect(errorMessageFromBody(result.body, result.status)).toBe('Expected failure');
       });
     });
+
+    it('routes network failures through the common error path', () => {
+      fetchMock.mockImplementation(() => Promise.reject(new TypeError('Failed to fetch')));
+      return fetchJson('api/owners').then(result => {
+        expect(result.ok).toBe(false);
+        expect(result.status).toBe(0);
+        expect(result.body.message).toBe('ネットワークエラーが発生しました。');
+        expect(errorMessageFromBody(result.body, result.status)).toBe('ネットワークエラーが発生しました。');
+      });
+    });
   });
 
   describe('submitForm', () => {
@@ -81,6 +91,15 @@ describe('util', () => {
         expect(fetchMock.mock.calls.length).toBe(1);
         expect(status).toBe(204);
         expect(response).toEqual({});
+      });
+    });
+
+    it('surfaces network failures via the common fetchJson path', () => {
+      fetchMock.mockImplementation(() => Promise.reject(new TypeError('Failed to fetch')));
+      return submitForm('POST', '/api/owners', { name: 'Test' }, (status, response) => {
+        expect(status).toBe(0);
+        expect(response.message).toBe('ネットワークエラーが発生しました。');
+        expect(errorMessageFromBody(response, status)).toBe('ネットワークエラーが発生しました。');
       });
     });
   });
