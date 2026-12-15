@@ -1,7 +1,9 @@
+// MessageKey is type-only (erased at compile time). Do not value-reexport it —
+// webpack would warn that './MessageKey' has no runtime exports.
+// Import the type for `t()` from './MessageKey' when needed outside this module.
 import { MessageKey } from './MessageKey';
 
 export type Locale = 'ja' | 'en';
-export { MessageKey };
 
 export interface ITranslateOptions {
   context?: string;
