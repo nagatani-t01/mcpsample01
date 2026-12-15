@@ -54,6 +54,12 @@ e2e/screenshots/
 .DS_Store
 Thumbs.db
 
+# Runs: GitHub には chat.png と元の conversation.json のみ（intent / summary / ゲート結果などはローカル）
+runs/**
+!runs/**/
+!runs/**/chat.png
+!runs/**/conversation.json
+
 # Logs and temp files
 *.log
 *.swp

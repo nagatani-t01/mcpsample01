@@ -1,0 +1,35 @@
+{
+  "title": "T-005 電話番号ソート除外の修正",
+  "messages": [
+    {
+      "speaker": "レビューエージェント",
+      "time": "10:54",
+      "text": "【意図の固定】T-005\n意図: 飼い主一覧のサーバーSQLソートから電話番号を除外する（人指示）\n受け入れ条件:\n- 氏名・住所・市区町村のみソート可\n- 電話は表示のみでソート不可\n- APIホワイトリストからも telephone を外す\n- テスト更新\n- 既存PR #6 に追記\n未決・やらないこと: 電話番号ソートの再追加 / 他テーブル / ページネーション"
+    },
+    {
+      "speaker": "レビューエージェント",
+      "time": "10:54",
+      "text": "人から『電話番号はソート不要』と指示。受け入れ正本を更新し、実装エージェントへ PR #6 ブランチ上の修正を依頼します。"
+    },
+    {
+      "speaker": "実装エージェント",
+      "time": "10:54",
+      "text": "理解した要件: 電話番号はソート不要。OwnersTable / GET /api/owners のソート対象から telephone を外す。やること: OwnerSort・OpenAPI・OwnersTable・関連テストを更新しゲート通し、既存ブランチへ追記コミット＆push。やらないこと: acceptance 独断改変、main merge / done 更新、tools・runs・PROGRESS のコミット、新規 PR 作成。"
+    },
+    {
+      "speaker": "実装エージェント",
+      "time": "10:55",
+      "text": "実装完了報告: OwnerSort / OpenAPI / OwnersTable から telephone ソートを除外。OwnerSortTests で telephone 拒否を固定、OwnersTable.test で電話ヘッダ非ソートを固定。次にゲート実行。"
+    },
+    {
+      "speaker": "実装エージェント",
+      "time": "10:58",
+      "text": "結果: ゲート全部成功。電話番号ソート除外をコミット 51e905c で push 済み（ブランチ auto/T-005-20261214-105015）。PR https://github.com/nagatani-t01/mcpsample01/pull/6 。意図どおり: 氏名・住所・市区町村のみソート可、telephone を API/UI/テストから除外。逸脱なし。"
+    },
+    {
+      "speaker": "レビューエージェント",
+      "time": "10:58",
+      "text": "OK。電話番号をソート対象から除外。ゲート全成功・PR #6 追記済み。"
+    }
+  ]
+}

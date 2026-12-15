@@ -23,9 +23,11 @@ import jakarta.persistence.Query;
 
 import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.Sort;
 import org.springframework.orm.hibernate5.support.OpenSessionInViewFilter;
 import org.springframework.samples.petclinic.model.Owner;
 import org.springframework.samples.petclinic.repository.OwnerRepository;
+import org.springframework.samples.petclinic.repository.OwnerSort;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -54,9 +56,17 @@ public class JpaOwnerRepositoryImpl implements OwnerRepository {
      */
     @SuppressWarnings("unchecked")
     public Collection<Owner> findByLastName(String lastName) {
+        return findByLastName(lastName, Sort.unsorted());
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public Collection<Owner> findByLastName(String lastName, Sort sort) {
         // using 'join fetch' because a single query should load both owners and pets
         // using 'left join fetch' because it might happen that an owner does not have pets yet
-        Query query = this.em.createQuery("SELECT DISTINCT owner FROM Owner owner left join fetch owner.pets WHERE owner.lastName LIKE :lastName");
+        String jpql = "SELECT DISTINCT owner FROM Owner owner left join fetch owner.pets WHERE owner.lastName LIKE :lastName"
+            + orderByJpa(sort);
+        Query query = this.em.createQuery(jpql);
         query.setParameter("lastName", lastName + "%");
         return query.getResultList();
     }
@@ -84,7 +94,13 @@ public class JpaOwnerRepositoryImpl implements OwnerRepository {
 	@SuppressWarnings("unchecked")
 	@Override
 	public Collection<Owner> findAll() throws DataAccessException {
-		Query query = this.em.createQuery("SELECT owner FROM Owner owner");
+		return findAll(Sort.unsorted());
+	}
+
+	@SuppressWarnings("unchecked")
+	@Override
+	public Collection<Owner> findAll(Sort sort) throws DataAccessException {
+		Query query = this.em.createQuery("SELECT owner FROM Owner owner" + orderByJpa(sort));
         return query.getResultList();
 	}
 
@@ -92,5 +108,14 @@ public class JpaOwnerRepositoryImpl implements OwnerRepository {
 	public void delete(Owner owner) throws DataAccessException {
 		this.em.remove(this.em.contains(owner) ? owner : this.em.merge(owner));
 	}
+
+    private static String orderByJpa(Sort sort) {
+        if (sort == null || sort.isUnsorted()) {
+            return "";
+        }
+        Sort.Order order = sort.iterator().next();
+        OwnerSort ownerSort = OwnerSort.parse(order.getProperty() + "," + order.getDirection().name().toLowerCase());
+        return ownerSort == null ? "" : ownerSort.toJpaOrderBy("owner");
+    }
 
 }
