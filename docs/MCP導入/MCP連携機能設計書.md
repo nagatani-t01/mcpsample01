@@ -1,8 +1,23 @@
 # MCP 連携機能設計書（mcp-server）
 
-この文書は、本リポジトリの**主役である MCP サーバー（`mcp-server/`）**の設計です。既存の Petclinic REST API をラップし、AI クライアント向けに Tools / Resources を公開する構成をまとめています。導入時の方針メモは [0.概要.md](./0.概要.md)、使い方は [mcp-server/README.md](../../mcp-server/README.md)、リポジトリの位置づけは [readme.md](../../readme.md) を参照してください。
+> **位置づけ:** 本リポジトリの**主役である MCP サーバー（`mcp-server/`）**の設計です。既存の Petclinic REST API をラップし、AI クライアント向けに Tools / Resources を公開する構成をまとめています。
+> **関連:** 使い方は [mcp-server/README.md](../../mcp-server/README.md) / 通信の中身は [CursorとMCPのやり取り](../../mcp-server/docs/CursorとMCPのやり取り.md) / 導入時の方針は [導入計画書（履歴）](履歴/導入計画書.md) / 全体は [README.md](../../README.md)
 
-既存 API の仕様根拠は 2026-11-19 時点のコードと、開発用コンテナで起動した API への実際のリクエスト結果です。Petclinic 本体は **呼び出し先サンプル**であり、本設計の変更対象ではありません。
+既存 API の仕様根拠は 2026-11-19 時点のコードと、開発用コンテナで起動した API への実際のリクエスト結果です。Petclinic 本体は**呼び出し先サンプル**であり、本設計の変更対象ではありません。
+
+## 目次
+
+1. [概要](#1-概要)
+2. [全体構成](#2-全体構成)
+3. [ディレクトリ構成](#3-ディレクトリ構成)
+4. [レイヤー構成](#4-レイヤー構成)
+5. [提供する機能](#5-提供する機能)
+6. [エラーハンドリング](#6-エラーハンドリング)
+7. [設定](#7-設定)
+8. [Docker / Dev Container 連携](#8-docker--dev-container-連携)
+9. [セキュリティ](#9-セキュリティ)
+10. [テストと動作確認](#10-テストと動作確認)
+11. [確認済みの事項と残課題](#11-確認済みの事項と残課題)
 
 ## 1. 概要
 
@@ -15,7 +30,7 @@ AI クライアント（Cursor / VS Code など）から、自然言語の指示
 | アーキテクチャ | 独立した MCP サーバー（`mcp-server/`）を新設し、既存 REST API を呼び出す（方式 A） |
 | 実装言語・ランタイム | Java（Spring AI MCP、既存バックエンドと同系技術） |
 | トランスポート | HTTP（Streamable HTTP）。コンテナ間・外部 HTTP 接続も対象とする |
-| 提供機能 | Tools 9 種（読み取り系 6、登録系 3）、Resources 1 種（OpenAPI 仕様） |
+| 提供機能 | Tools 12 種（参照 6、登録 3、個人情報の同意 3）、Resources 1 種（OpenAPI 仕様） |
 | 実行環境 | `docker-compose.dev.yml` に `mcp-server` サービスを追加し、Dev Container の起動フローと共存させる |
 | 動作確認 | AI クライアントからのデータ照会結果が、React 画面（`http://localhost:4444`）および API と一致すること |
 
@@ -94,8 +109,13 @@ mcp-server/
     │   │   ├── PetclinicMcpServerApplication.java
     │   │   ├── config/
     │   │   │   ├── PetclinicApiProperties.java     # 接続先・タイムアウト・認証情報
+    │   │   │   ├── McpServerProperties.java        # 許可する Origin など
+    │   │   │   ├── McpTraceProperties.java         # トレースの on/off
     │   │   │   ├── RestClientConfig.java
-    │   │   │   └── OriginValidationFilter.java     # Origin ヘッダーの検証
+    │   │   │   ├── OriginValidationFilter.java     # Origin ヘッダーの検証
+    │   │   │   ├── McpHttpTraceFilter.java         # [mcp-trace] inbound
+    │   │   │   ├── McpToolTraceAspect.java         # [mcp-trace] tool
+    │   │   │   └── PetclinicApiTraceInterceptor.java  # [mcp-trace] outbound-api
     │   │   ├── client/
     │   │   │   ├── PetclinicApiClient.java         # REST API 呼び出し
     │   │   │   ├── PetclinicApiException.java      # AI 向けメッセージを持つ例外
@@ -106,7 +126,14 @@ mcp-server/
     │   │   │   ├── PetTools.java
     │   │   │   ├── VetTools.java
     │   │   │   ├── PetTypeTools.java
-    │   │   │   └── VisitTools.java
+    │   │   │   ├── VisitTools.java
+    │   │   │   └── PersonalDataConsentTools.java   # 同意の付与・取り消し・確認
+    │   │   ├── privacy/                            # 個人情報の同意ゲートと仮名化（5.4）
+    │   │   │   ├── PersonalDataConsentAspect.java  # ツール結果を検査し、同意が無ければ仮名化
+    │   │   │   ├── PersonalDataConsentStore.java   # セッションごとの同意（1 回で消費）
+    │   │   │   ├── PersonalDataDetector.java / PersonalDataMasker.java / PseudonymDictionary.java
+    │   │   │   ├── McpSessionIdFilter.java / McpSessionContext.java
+    │   │   │   └── PersonalDataConsent*.java       # 設定・例外
     │   │   └── resources/
     │   │       └── OpenApiResource.java
     │   └── resources/
@@ -114,6 +141,7 @@ mcp-server/
     └── test/java/org/springframework/samples/petclinic/mcp/
         ├── client/PetclinicApiClientTests.java
         ├── client/ApiErrorTranslatorTests.java
+        ├── privacy/*Tests.java
         └── tools/*ToolsTests.java
 ```
 
@@ -154,6 +182,7 @@ flowchart TB
 - **Tools / Resources**: MCP に公開する入口です。入力の簡単な検証（必須項目、日付形式）と、AI が読みやすい形への整形を担当します。業務ルールは持ちません。
 - **PetclinicApiClient**: REST API の呼び出しだけを担当します。1 つの API 呼び出しに 1 つのメソッドを対応させます。
 - **ApiErrorTranslator**: API のエラー応答や接続失敗を、原因と対処が分かるメッセージに変換します（6 章）。
+- **privacy（同意ゲート）**: Tools の戻り値を AOP で検査し、個人情報を含み、かつ同意が無ければ仮名化します（5.4 節）。
 
 ツールの登録には、Spring AI 1.1 のアノテーション（`@McpTool`、`@McpToolParam`、`@McpResource`）を使います。説明文（`description`）は AI がツールを選ぶ手がかりになるため、用途と入力の制約を具体的に書きます。
 
@@ -179,7 +208,7 @@ flowchart TB
 
 ### 5.2 Tools
 
-読み取り系は `readOnlyHint: true` を付けます。登録系は `readOnlyHint: false`、`destructiveHint: false` とし、データを追加するだけで既存データは変更しないことを AI クライアントに伝えます。
+読み取り系は `readOnlyHint: true` を付けます。同意系は MCP サーバー内の状態だけを変え、API は呼びません。登録系は `readOnlyHint: false`、`destructiveHint: false` とし、データを追加するだけで既存データは変更しないことを AI クライアントに伝えます。
 
 | ツール名 | 種別 | 入力 | 呼び出す API | 出力 |
 | --- | --- | --- | --- | --- |
@@ -192,6 +221,9 @@ flowchart TB
 | `list_pet_types` | 参照 | なし | `GET /pettypes` | ペット種別の配列 |
 | `list_visits` | 参照 | `petId`（任意） | `GET /visits` | 来院記録の配列。`petId` を指定すると、MCP サーバー側で絞り込む |
 | `create_visit` | 登録 | `ownerId`、`petId`、`description`（必須）、`date`（任意、省略時は当日） | `GET /owners/{ownerId}/pets/{petId}`、`POST /owners/{ownerId}/pets/{petId}/visits` | 登録した来院記録 |
+| `grant_personal_data_consent` | 同意 | `confirmed`（必須。ユーザーが明示的に同意したときだけ `true`） | なし（MCP サーバー内の状態） | 同意を 1 回分付与した旨 |
+| `revoke_personal_data_consent` | 同意 | なし | なし | 未消費の同意を取り消した旨 |
+| `get_personal_data_consent_status` | 同意 | なし | なし | 未消費の同意があるか |
 
 各ツールの補足は次のとおりです。
 
@@ -207,6 +239,18 @@ flowchart TB
 | `petclinic://openapi.yml` | Petclinic API 仕様 | `application/yaml` | バックエンドの OpenAPI 仕様 |
 
 読み込まれるたびに `GET /petclinic/v3/api-docs.yaml` から取得します。リポジトリの `src/main/resources/openapi.yml` をコピーしないため、仕様の二重管理になりません。バックエンドが停止している場合は、6 章の接続失敗メッセージを返します。
+
+### 5.4 個人情報の保護（同意ゲート）
+
+個人情報を含むツール結果は、**ユーザーの同意が無いあいだ仮名化／伏字**にして返します（`PersonalDataConsentAspect`）。デモ用の機能で、`conceal` 系 MCP サーバーの考え方に倣っています。
+
+- **対象**: `grant_` / `revoke_` / `get_personal_data_consent_*` 以外のすべてのツール。戻り値に個人情報（氏名、住所、電話など）が含まれていれば検査にかかります。
+- **同意はワンショット**: `grant_personal_data_consent` で付与した同意は、実名を 1 回返すと消費されます。次に実名が必要なときは、再度ユーザーに確認して付与します。同意は MCP のセッション（`Mcp-Session-Id` ヘッダー。`McpSessionIdFilter` が取り出す）ごとにメモリ上で保持します。
+- **仮名化の方針**: ID・構造・ペット種別・診療科は維持し、氏名・市区町村・ペット名・来院メモは仮名にします。住所と電話は一部を伏字にします。戻り値の型は変えません。
+- **動作の切り替え**: `MCP_PERSONAL_DATA_CONSENT_REQUIRED=false` で無効化、`MCP_PERSONAL_DATA_MASKING_ENABLED=false` で「仮名化せず、同意なしは遮断（`PersonalDataConsentRequiredException`）」に変わります（7 章）。
+- **ログ**: `[mcp-trace] personal-data phase=masked|revealed|blocked` を出力します（個人情報の値は出しません）。
+
+利用者向けの手順は [mcp-server/README.md の 5 章](../../mcp-server/README.md#5-個人情報の仮名化デモ機能)を参照してください。
 
 ## 6. エラーハンドリング
 
@@ -238,6 +282,9 @@ API の応答を `ApiErrorTranslator` で `PetclinicApiException` に変換し�
 | `PETCLINIC_API_PASSWORD` | （空） | 同パスワード |
 | `MCP_SERVER_PORT` | `8090` | MCP サーバーの待ち受けポート |
 | `MCP_ALLOWED_ORIGINS` | `http://localhost,http://127.0.0.1` | 受け付ける `Origin` ヘッダー（9 章） |
+| `MCP_TRACE_ENABLED` | `true` | `[mcp-trace]` ログの出力（10.4 節） |
+| `MCP_PERSONAL_DATA_CONSENT_REQUIRED` | `true` | 個人情報の同意ゲートを有効にする（5.4 節） |
+| `MCP_PERSONAL_DATA_MASKING_ENABLED` | `true` | 同意前は仮名化して返す。`false` なら遮断 |
 
 Spring AI の主な設定は次のとおりです。
 
@@ -318,13 +365,13 @@ volumes:
 
 ### 8.3 AI クライアントの設定
 
-Cursor の場合は `.cursor/mcp.json` に次を追加します。VS Code の場合も、MCP 設定に同じ URL を登録します。
+Cursor の場合は `.cursor/mcp.json` に次を設定します。VS Code の場合も、MCP 設定に同じ URL を登録します。
 
 ```json
 {
   "mcpServers": {
     "petclinic": {
-      "url": "http://localhost:8090/mcp"
+      "url": "http://mcp-server:8090/mcp"
     }
   }
 }
@@ -334,16 +381,17 @@ Cursor の場合は `.cursor/mcp.json` に次を追加します。VS Code の場
 
 | AI クライアントの実行場所 | 接続先 URL |
 | --- | --- |
-| 開発マシン（ホスト） | `http://localhost:8090/mcp` |
-| Dev Container（`backend` コンテナ）の中 | `http://mcp-server:8090/mcp` |
+| Dev Container（`backend` コンテナ）の中（リポジトリの既定） | `http://mcp-server:8090/mcp` |
+| 開発マシン（ホスト） | `http://127.0.0.1:8090/mcp`（`localhost` でも可） |
 
-Dev Container に接続したエディタで MCP がどちら側で動くかは、実装時に確認します（10 章）。
+`scripts/update-mcp-url.sh` で書き換えられます。接続手順とトラブルシュートは [mcp-server/README.md の 3 章](../../mcp-server/README.md#3-cursor-から接続する)が正本です。
 
 ## 9. セキュリティ
 
-- **公開範囲**: MCP サーバー自体には認証を付けず、ポートをループバックにだけ公開することで保護します。外部ネットワークへ公開する場合は、トークン認証などを別途設計します。
+- **公開範囲**: MCP サーバー自体には認証を付けません。開発マシン上での利用を前提とします。Compose は Docker Desktop（WSL2）上のホストから届くよう `8090:8090` で公開するため（8.1 節）、外部ネットワークへ届く環境では使わないでください。外部へ公開する場合は、トークン認証などを別途設計します。
 - **Origin の検証**: MCP 仕様に従い、`Origin` ヘッダーが `MCP_ALLOWED_ORIGINS` にない要求は 403 で拒否します。ブラウザ上の悪意あるページから、DNS リバインディングでローカルの MCP サーバーを操作されることを防ぎます。`Origin` ヘッダーのない要求（エディタなどのネイティブクライアント）は受け付けます。
 - **操作の範囲**: 削除・更新のツールは提供しません。登録系ツールは、AI クライアント側で実行前に確認を求める設定を推奨します。
+- **個人情報**: 同意が無いあいだ、氏名・住所・電話などは仮名化して返します（5.4 節）。
 - **情報の扱い**: エラーメッセージに SQL やスタックトレースを含めません（6 章）。リクエスト本文はログに出しません。
 - **公開前チェック**: 認証情報、API キー、ローカル環境固有のパスやホスト名が、コード、設定ファイル、コミット履歴に含まれていないことを確認します。追加するファイルは既存と同じ Apache License 2.0 の下で公開します。
 
@@ -360,12 +408,12 @@ Dev Container に接続したエディタで MCP がどちら側で動くかは�
 ### 10.2 手動での動作確認
 
 1. `docker compose -f docker-compose.dev.yml up --build` で `backend`、`frontend`、`mcp-server` を起動します。
-2. MCP Inspector（`npx @modelcontextprotocol/inspector`）で `http://localhost:8090/mcp` に接続し、9 個のツールと 1 個のリソースが表示されることを確認します。
+2. MCP Inspector（`npx @modelcontextprotocol/inspector`）で `http://localhost:8090/mcp` に接続し、12 個のツールと 1 個のリソースが表示されることを確認します。
 3. AI クライアントから次のような指示を出し、結果が React 画面（`http://localhost:4444`）と API の応答に一致することを確認します。
 
 | 指示の例 | 使われるツール | 照合先 |
 | --- | --- | --- |
-| 「鈴木さんの飼い主情報を教えて」 | `list_owners` | 画面の Find Owners で `鈴木` を検索した結果（鈴木 花子、鈴木 次郎） |
+| 「鈴木さんの飼い主情報を教えて」 | `list_owners` | 画面の Find Owners で `鈴木` を検索した結果（鈴木 花子、鈴木 次郎）。同意前は氏名が仮名で返る |
 | 「飼い主 ID 1 のペットは？」 | `get_owner` | 画面の 山田 太郎 の詳細（レオ、cat） |
 | 「獣医の一覧と専門分野を見せて」 | `list_vets` | 画面の Veterinarians 一覧 |
 | 「登録できるペットの種類は？」 | `list_pet_types` | 画面の Pet Types 一覧 |
@@ -377,14 +425,11 @@ Dev Container に接続したエディタで MCP がどちら側で動くかは�
 
 ### 10.3 Cursor からの手動テスト手順
 
-運用手順の詳細は [mcp-server/README.md](../../mcp-server/README.md) に記載しています（環境構築の入口は [環境構築手順.md](../環境構築手順.md) §3.2）。要点は次のとおりです。
+起動・接続・トラブルシュートの手順は [mcp-server/README.md](../../mcp-server/README.md) が正本です（環境の入口は [環境構築手順](../環境構築手順.md) 3.1 節）。要点だけを示します。
 
-1. Dev Container（または `docker compose -f docker-compose.dev.yml up --build`）で `backend` / `frontend` / `mcp-server` を起動する。
-2. ホスト上の Cursor が読む `.cursor/mcp.json` で `http://localhost:8090/mcp` に接続する（MCP クライアントはホスト側で動作する想定）。
-3. **Cursor Settings → MCP** で `petclinic` が接続済みか確認し、ツール 9 件・リソース 1 件が見えることを確認する。
-4. 10.2 の表に従いチャットまたは MCP パネルでツールを実行し、http://localhost:4444 および API と結果を突き合わせる。
-
-トラブル時はホスト側で `docker compose -f docker-compose.dev.yml logs -f mcp-server` により MCP コンテナのログを確認する（[mcp-server/README.md](../../mcp-server/README.md) の「ログ」）。
+1. `docker compose -f docker-compose.dev.yml up --build`（または Dev Container）で `backend` / `frontend` / `mcp-server` を起動する。
+2. `.cursor/mcp.json` の URL を Cursor の実行場所に合わせ、**Cursor Settings → MCP** で `petclinic` が接続済み（ツール 12・リソース 1）であることを確認する。
+3. 10.2 の表に従って指示を出し、<http://localhost:4444> と API の結果を突き合わせる。
 
 ### 10.4 やり取りの可視化（テスト時）
 
@@ -393,8 +438,17 @@ Dev Container に接続したエディタで MCP がどちら側で動くかは�
 - **シーケンス図・JSON-RPC・ログの読み方**: [mcp-server/docs/CursorとMCPのやり取り.md](../../mcp-server/docs/CursorとMCPのやり取り.md)
 - **サーバー側トレース**: 環境変数 `MCP_TRACE_ENABLED`（既定 `true`）で、`[mcp-trace]` 行が inbound（`/mcp` への HTTP）→ tool（ツール名・引数）→ outbound-api（既存 REST 呼び出し）の順に出力されます。JSON-RPC 本文はログに出しません（9 章）。
 
-## 11. 実装時に確認する事項
+## 11. 確認済みの事項と残課題
 
-- Spring AI の最新 GA バージョンと、それが対応する Spring Boot のバージョン。設定キー（`spring.ai.mcp.server.protocol` など）とアノテーション名が、本書の記載と一致するかを確認します。
-- Dev Container に接続した Cursor / VS Code で、MCP クライアントがホスト側とコンテナ側のどちらで動くか。結果に応じて、8.3 節の接続先 URL を手順書に明記します。
-- MCP Inspector を実行する Node.js の場所。`backend` コンテナには Node.js がないため、開発マシンか `frontend` コンテナで実行します。
+実装着手時に挙げていた確認事項の結果です。
+
+| 確認事項 | 結果 |
+| --- | --- |
+| Spring AI の GA バージョンと対応する Spring Boot | Spring AI 1.1.2、Spring Boot 3.5.8 を採用（`mcp-server/pom.xml`） |
+| MCP クライアントがホスト側とコンテナ側のどちらで動くか | Dev Container 内の Cursor はコンテナの loopback を見るため、`http://mcp-server:8090/mcp` を使う。ホスト側だけで動かすときは `http://127.0.0.1:8090/mcp`（8.3 節） |
+| MCP Inspector を実行する Node.js の場所 | `backend` コンテナには Node.js がないため、開発マシンか `frontend` コンテナで実行する |
+
+残課題:
+
+- 登録系ツールの手動確認は任意としているため、実行前に確認を求める設定は AI クライアント側に委ねている（9 章）。
+- 同意の保持はプロセス内のメモリのみ。MCP サーバーを再起動すると失われる。
