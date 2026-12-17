@@ -1,8 +1,16 @@
 # Cursor と mcp-server のやり取り（可視化ガイド）
 
-本リポジトリの主役である **`mcp-server`** が、Cursor（MCP クライアント）とどのような HTTP / JSON-RPC をやり取りするかを、サーバー側ログ（`[mcp-trace]`）と対応づけて可視化するガイドです。MCP サーバー構築・デバッグ時の参照用です。
+> **位置づけ:** 本リポジトリの主役である **`mcp-server`** が、Cursor（MCP クライアント）とどのような HTTP / JSON-RPC をやり取りするかを、サーバー側ログ（`[mcp-trace]`）と対応づけて示す、デバッグ・学習用のガイドです。
+> **関連:** 接続手順は [mcp-server/README.md](../README.md) / 設計は [MCP連携機能設計書](../../docs/MCP導入/MCP連携機能設計書.md) / 全体は [README.md](../../README.md)
 
-関連: [mcp-server/README.md](../README.md)（接続手順）、ルート [readme.md](../../readme.md)、[MCP連携機能設計書](../../docs/MCP導入/MCP連携機能設計書.md)
+## 目次
+
+1. [プロトコルの前提](#1-プロトコルの前提)
+2. [接続時のやり取り（ツール実行の前）](#2-接続時のやり取りツール実行の前)
+3. [ツール 1 回分の詳細](#3-ツール-1-回分の詳細list_owners--lastnamedavis)
+4. [`[mcp-trace]` ログとソースの対応](#4-mcp-trace-ログとソースの対応)
+5. [Cursor 側で確認できること](#5-cursor-側で確認できること)
+6. [backend ログとの同時監視](#6-backend-ログとの同時監視)
 
 ## 1. プロトコルの前提
 
@@ -22,7 +30,7 @@ JSON-RPC のメソッド名と結果の枠は [Model Context Protocol 仕様 202
 | 区分 | この文書に出てくるもの |
 | --- | --- |
 | **MCP 標準** | ライフサイクル: [`initialize`](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle#initialization)、[`notifications/initialized`](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle#initialization)。ツール: [`tools/list`](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#listing-tools)、[`tools/call`](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#calling-tools)。結果の枠: [`name` / `description` / `inputSchema`](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#tool)、[`content`（`type` / `text`）](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#text-content)、[`isError`](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#error-handling)。トランスポート: [Streamable HTTP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#streamable-http)（`POST`、`Accept: application/json, text/event-stream`） |
-| **本リポジトリ固有** | 待ち受け URL（`http://localhost:8090/mcp`。パスは仕様で固定されていない）、`serverInfo` の名前と版、ツール 9 個の定義（`list_owners` や引数 `lastName` など）、既存 REST API への呼び出し、`[mcp-trace]` ログ、エラー文言 |
+| **本リポジトリ固有** | 待ち受け URL（`http://localhost:8090/mcp`。パスは仕様で固定されていない）、`serverInfo` の名前と版、ツール 12 個の定義（`list_owners` や引数 `lastName` など）、既存 REST API への呼び出し、`[mcp-trace]` ログ、エラー文言 |
 
 `initialize` 応答の [`capabilities.tools`](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#capabilities) / [`capabilities.resources`](https://modelcontextprotocol.io/specification/2025-11-25/server/resources) も標準の能力宣言です。Resource の中身（OpenAPI）はこの文書の手順では使いません。
 
@@ -78,7 +86,7 @@ JSON-RPC のメソッド名と結果の枠は [Model Context Protocol 仕様 202
 
 ### 2.3 `tools/list`（MCP 標準・ツール一覧）
 
-メソッド `tools/list` と、応答の `result.tools[]`（`name`、`description`、`inputSchema`）は MCP 標準です（[Listing Tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#listing-tools)、ツール定義は [Tool](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#tool)）。並ぶ 9 件の名前とスキーマは本リポジトリ固有で、`tools/OwnerTools.java` などの `@McpTool` から Spring AI が生成します。
+メソッド `tools/list` と、応答の `result.tools[]`（`name`、`description`、`inputSchema`）は MCP 標準です（[Listing Tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#listing-tools)、ツール定義は [Tool](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#tool)）。並ぶ 12 件の名前とスキーマは本リポジトリ固有で、`tools/OwnerTools.java` などの `@McpTool` から Spring AI が生成します。
 
 リクエスト（MCP 標準）:
 
@@ -109,7 +117,7 @@ JSON-RPC のメソッド名と結果の枠は [Model Context Protocol 仕様 202
 }
 ```
 
-（`tools` 配列は省略せず 9 件並びます。ここでは 1 件のみ記載。）
+（`tools` 配列は省略せず 12 件並びます。ここでは 1 件のみ記載。）
 
 ### 2.4 この段階のサーバーログ
 
@@ -317,7 +325,7 @@ docker compose -f docker-compose.dev.yml logs -f mcp-server 2>&1 | grep '\[mcp-t
 
 | 場所 | 内容 |
 | --- | --- |
-| **Settings → MCP** | `petclinic` 接続状態、登録ツール数（9） |
+| **Settings → MCP** | `petclinic` 接続状態、登録ツール数（12） |
 | **Agent チャット** | 選ばれたツール名と、結果の要約文 |
 | **Output**（MCP / Cursor MCP） | 接続エラーなど（バージョンで名称が異なる） |
 
